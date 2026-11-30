@@ -132,17 +132,19 @@ export function Home({ season, onNavigate, onSelect, onSearch }: Props) {
               onClick={(event) => handleItemClick(event, item)}
               aria-label={`查看 ${item.name}（${item.faction ?? '英雄'} · ${item.quality ?? ''}阶）`}
             >
-              <CardImage
-                item={item}
-                eager
-                decorative
-                priority={index === focalHeroIndex ? 'high' : undefined}
-              />
-              <span className="hero-card-meta" aria-hidden="true">
-                <b>{item.name}</b>
-                <small>
-                  {item.faction} · {item.quality}阶
-                </small>
+              <span className="hero-card-surface">
+                <CardImage
+                  item={item}
+                  eager
+                  decorative
+                  priority={index === focalHeroIndex ? 'high' : undefined}
+                />
+                <span className="hero-card-meta" aria-hidden="true">
+                  <b>{item.name}</b>
+                  <small>
+                    {item.faction} · {item.quality}阶
+                  </small>
+                </span>
               </span>
             </a>
           ))}

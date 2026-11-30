@@ -217,35 +217,44 @@
 
   .hero-card {
     position: absolute;
+    display: block;
+    inline-size: 7.5rem;
+    color: var(--paper);
+    z-index: 2;
+    text-decoration: none;
+  }
+
+  .hero-card:is(:hover, :focus-visible) {
+    z-index: 5;
+    color: var(--paper-strong);
+  }
+
+  .hero-card-surface {
     display: flex;
     flex-direction: column;
     gap: 0.375rem;
-    inline-size: 7.5rem;
     padding: 0.375rem;
     border: 1px solid rgb(223 190 120 / 0.34);
     background: var(--ink);
-    color: var(--paper);
     box-shadow: 0 18px 34px -18px #000, 0 0 0 1px rgb(0 0 0 / 0.4);
-    z-index: 2;
+    rotate: var(--card-tilt, 0deg);
     transition: border-color 0.25s, box-shadow 0.25s;
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .hero-card {
+    .hero-card-surface {
       transition: translate 0.35s var(--ease), rotate 0.35s var(--ease), border-color 0.25s, box-shadow 0.25s;
     }
 
-    .hero-card:is(:hover, :focus-visible) {
+    .hero-card:is(:hover, :focus-visible) .hero-card-surface {
       translate: 0 -0.375rem;
       rotate: 0deg;
     }
   }
 
-  .hero-card:is(:hover, :focus-visible) {
+  .hero-card:is(:hover, :focus-visible) .hero-card-surface {
     border-color: var(--jade);
     box-shadow: 0 26px 50px -20px #000, 0 0 0 1px var(--jade-glow), 0 0 32px -6px var(--jade-glow);
-    z-index: 5;
-    color: var(--paper-strong);
   }
 
   .hero-card img {
@@ -277,11 +286,11 @@
     color: var(--muted);
   }
 
-  .hero-card-1 { inset-block-start: 7%; inset-inline-start: 7%; rotate: -5deg; }
-  .hero-card-2 { inset-block-start: 18%; inset-inline-end: 8%; rotate: 4deg; z-index: 3; }
-  .hero-card-3 { inset-block-end: 18%; inset-inline-start: 13%; rotate: 3deg; }
-  .hero-card-4 { inset-block-end: 7%; inset-inline-end: 12%; rotate: -5.5deg; }
-  .hero-card-5 { inset-block-start: 42%; inset-inline-start: 40%; rotate: 2deg; z-index: 4; inline-size: 8.25rem; }
+  .hero-card-1 { inset-block-start: 7%; inset-inline-start: 7%; --card-tilt: -5deg; }
+  .hero-card-2 { inset-block-start: 18%; inset-inline-end: 8%; --card-tilt: 4deg; z-index: 3; }
+  .hero-card-3 { inset-block-end: 18%; inset-inline-start: 13%; --card-tilt: 3deg; }
+  .hero-card-4 { inset-block-end: 7%; inset-inline-end: 12%; --card-tilt: -5.5deg; }
+  .hero-card-5 { inset-block-start: 42%; inset-inline-start: 40%; --card-tilt: 2deg; z-index: 4; inline-size: 8.25rem; }
 
   .board-caption {
     position: absolute;
@@ -2331,6 +2340,9 @@
 
     .hero-card {
       inline-size: 5.125rem;
+    }
+
+    .hero-card-surface {
       padding: 0.25rem;
     }
 
@@ -2342,8 +2354,8 @@
     .hero-card-5 {
       inline-size: 5.625rem;
       inset-block-start: 35%;
-      inset-inline-start: 50%;
-      translate: -50% 0;
+      inset-inline: 0;
+      margin-inline: auto;
     }
 
     .hero-card b {
