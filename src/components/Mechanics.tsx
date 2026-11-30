@@ -233,7 +233,7 @@ export function Mechanics({ season }: { season: SeasonDataset }) {
               </article>
             </div>
           ) : (
-            <div className="before-after">
+            <div className="patch-change-grid">
               {latestPatch.changes.map((change) => (
                 <article key={change.label}>
                   <span>{change.label}</span>

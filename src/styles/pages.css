@@ -1755,7 +1755,16 @@
     margin: 1.25rem 0 1.125rem;
   }
 
-  .before-after article {
+  .patch-change-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    align-items: stretch;
+    gap: 0.875rem;
+    margin: 1.25rem 0 1.125rem;
+  }
+
+  .before-after article,
+  .patch-change-grid article {
     padding: 1rem;
     border: 1px solid var(--line);
     background: rgb(7 21 18 / 0.72);
@@ -1766,7 +1775,8 @@
     background: rgb(105 214 181 / 0.06);
   }
 
-  .before-after article > span {
+  .before-after article > span,
+  .patch-change-grid article > span {
     display: block;
     margin-block-end: 0.5rem;
     font-family: var(--font-num);
@@ -1779,7 +1789,8 @@
     color: var(--jade);
   }
 
-  .before-after p {
+  .before-after p,
+  .patch-change-grid p {
     font-size: var(--text-sm);
     line-height: 1.8;
     color: var(--paper-dim);
