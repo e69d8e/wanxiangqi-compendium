@@ -601,6 +601,7 @@
 
   .drawer-player img {
     aspect-ratio: 3 / 4;
+    object-position: center 15%;
   }
 
   .drawer-heading {

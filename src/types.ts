@@ -53,6 +53,7 @@ export interface CatalogItem {
   avatar?: string;
   poster?: string;
   localImage: string;
+  localPoster?: string;
   original?: string;
   formal?: string;
   awakening?: string;

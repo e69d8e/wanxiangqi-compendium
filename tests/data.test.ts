@@ -51,6 +51,20 @@ describe('数据集完整性', () => {
       expect(hero.rawBaseStats?.hp, hero.id).toBeGreaterThan(0);
     }
   });
+
+  it('每个棋手都有唯一头像、唯一竖版立绘与本地双图', () => {
+    const avatars = new Set<string>();
+    const posters = new Set<string>();
+    for (const player of players) {
+      expect(player.avatar, player.id).toMatch(/^https?:\/\//);
+      expect(player.poster, player.id).toMatch(/^https?:\/\//);
+      expect(player.localPoster, player.id).toMatch(/^\/images\/s1\/player\/.*-portrait\.webp$/);
+      avatars.add(player.avatar!);
+      posters.add(player.poster!);
+    }
+    expect(avatars.size).toBe(players.length);
+    expect(posters.size).toBe(players.length);
+  });
 });
 
 

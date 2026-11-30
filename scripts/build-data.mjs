@@ -80,6 +80,98 @@ const OMITTED_METADATA_KEYS = new Set([
   "sourceCollection",
 ]);
 
+// 官方 S1 棋手双图源映射：
+// - avatar：腾讯官网原生图鉴（589094_oscard_new_16.js → lords[].icon，544×544 无白边满幅方图），
+//   修复官网文章 CMS（osgamewsq_info_article_3019.json）将镜、玉环、弈星、孙小宾、闹闹的头像误配为香香的问题。
+// - poster：腾讯官网角色档案竖版立绘（osgamewsq_info_article_3019.json → basicInfo.kv_m，750×960），
+//   替换原先 3840×1480 超宽 PC 横幅在 3:4 详情抽屉内严重裁切半张脸的问题。
+const OFFICIAL_S1_PLAYER_MEDIA = {
+  小妲己: {
+    avatar: "https://game-os-cos.kohsocialapp.qq.com/manage/custom_os_lord_haibao_auto/7e00b12adcc7c6a48bf625aa91e2454f.png",
+    poster: "https://vasd-cms.qq.com/vasd-cms/media/osgamewsq/20260817_cf3860d3_M%E7%AB%AF.jpg",
+  },
+  瑶妹: {
+    avatar: "https://game-os-cos.kohsocialapp.qq.com/manage/custom_os_lord_haibao_auto/b70ff9e54e3a0d76fba729a5bbb1c792.png",
+    poster: "https://vasd-cms.qq.com/vasd-cms/media/osgamewsq/20260817_2c4369c8_M%E7%AB%AF.jpg",
+  },
+  阿离: {
+    avatar: "https://game-os-cos.kohsocialapp.qq.com/manage/custom_os_lord_haibao_auto/50ad0883c3bc185ffdd198263ab65466.png",
+    poster: "https://vasd-cms.qq.com/vasd-cms/media/osgamewsq/20260817_39d1fde1_M%E7%AB%AF.jpg",
+  },
+  镜: {
+    avatar: "https://game-os-cos.kohsocialapp.qq.com/manage/custom_os_lord_haibao_auto/aa7d598f183346447345b42eecd99669.png",
+    poster: "https://vasd-cms.qq.com/vasd-cms/media/osgamewsq/20260817_b6fa1924_M%E7%AB%AF.jpg",
+  },
+  乔汐: {
+    avatar: "https://game-os-cos.kohsocialapp.qq.com/manage/custom_os_lord_haibao_auto/1b87c6a9b387b9a6bd48cefaf2967209.png",
+    poster: "https://vasd-cms.qq.com/vasd-cms/media/osgamewsq/20260817_81038ea4_M%E7%AB%AF.jpg",
+  },
+  常小娥: {
+    avatar: "https://game-os-cos.kohsocialapp.qq.com/manage/custom_os_lord_haibao_auto/585ca34d534d39608202e4be766a675c.png",
+    poster: "https://vasd-cms.qq.com/vasd-cms/media/osgamewsq/20260819_815b5347_M-%E5%B8%B8%E5%B0%8F%E5%A8%A5.jpg",
+  },
+  玉环: {
+    avatar: "https://game-os-cos.kohsocialapp.qq.com/manage/custom_os_lord_haibao_auto/76faabc5c6c354f8221b789e17058253.png",
+    poster: "https://vasd-cms.qq.com/vasd-cms/media/osgamewsq/20260817_297566bd_M%E7%AB%AF.jpg",
+  },
+  庄小鱼: {
+    avatar: "https://game-os-cos.kohsocialapp.qq.com/manage/custom_os_lord_haibao_auto/93093539e579d83840f98dfb6e200adf.png",
+    poster: "https://vasd-cms.qq.com/vasd-cms/media/osgamewsq/20260817_0f3d885e_M%E7%AB%AF.jpg",
+  },
+  马可: {
+    avatar: "https://game-os-cos.kohsocialapp.qq.com/manage/custom_os_lord_haibao_auto/b3fd4e0aa4faaf1c23804e7a554e0ba3.png",
+    poster: "https://vasd-cms.qq.com/vasd-cms/media/osgamewsq/20260817_b8e65b9c_M%E7%AB%AF.jpg",
+  },
+  白歌: {
+    avatar: "https://game-os-cos.kohsocialapp.qq.com/manage/custom_os_lord_haibao_auto/63b4742b5a23950a558afc07e5622296.png",
+    poster: "https://vasd-cms.qq.com/vasd-cms/media/osgamewsq/20260817_62395763_M%E7%AB%AF.jpg",
+  },
+  昭君: {
+    avatar: "https://game-os-cos.kohsocialapp.qq.com/manage/custom_os_lord_haibao_auto/38353de545d3bc7eef4e286b4243faa8.png",
+    poster: "https://vasd-cms.qq.com/vasd-cms/media/osgamewsq/20260817_2f9bffde_M%E7%AB%AF.jpg",
+  },
+  班叔: {
+    avatar: "https://game-os-cos.kohsocialapp.qq.com/manage/custom_os_lord_haibao_auto/ad8947e7d30e55756a7d76896f46ea29.png",
+    poster: "https://vasd-cms.qq.com/vasd-cms/media/osgamewsq/20260817_921707c7_M%E7%AB%AF.jpg",
+  },
+  弈星: {
+    avatar: "https://game-os-cos.kohsocialapp.qq.com/manage/custom_os_lord_haibao_auto/d7b23b766a880df73d7d59f9c679cd40.png",
+    poster: "https://vasd-cms.qq.com/vasd-cms/media/osgamewsq/20260818_b7385a8b_M-%E5%BC%88%E6%98%9F.jpg",
+  },
+  孙小宾: {
+    avatar: "https://game-os-cos.kohsocialapp.qq.com/manage/custom_os_lord_haibao_auto/b44fa31d1cefd1f812cef5901bb5db0c.png",
+    poster: "https://vasd-cms.qq.com/vasd-cms/media/osgamewsq/20260817_f52479d2_M%E7%AB%AF.jpg",
+  },
+  明先生: {
+    avatar: "https://game-os-cos.kohsocialapp.qq.com/manage/custom_os_lord_haibao_auto/6db784af711d4b968c0d407a70360b63.png",
+    poster: "https://vasd-cms.qq.com/vasd-cms/media/osgamewsq/20260817_577c97d0_M%E7%AB%AF.jpg",
+  },
+  闹闹: {
+    avatar: "https://game-os-cos.kohsocialapp.qq.com/manage/custom_os_lord_haibao_auto/b64c5e798a8705e1d0bb4077dde7fc5f.png",
+    poster: "https://vasd-cms.qq.com/vasd-cms/media/osgamewsq/20260817_0d7017a7_M%E7%AB%AF.jpg",
+  },
+  姜导: {
+    avatar: "https://game-os-cos.kohsocialapp.qq.com/manage/custom_os_lord_haibao_auto/434ca597839b623d436a73232fe0619d.png",
+    poster: "https://vasd-cms.qq.com/vasd-cms/media/osgamewsq/20260817_ce4cab90_M%E7%AB%AF.jpg",
+  },
+  嬴律: {
+    avatar: "https://game-os-cos.kohsocialapp.qq.com/manage/custom_os_lord_haibao_auto/168aae5e0b3a8a4528ddd89bb14868e7.png",
+    poster: "https://vasd-cms.qq.com/vasd-cms/media/osgamewsq/20260817_5535d7ed_M%E7%AB%AF.jpg",
+  },
+  香香: {
+    avatar: "https://game-os-cos.kohsocialapp.qq.com/manage/custom_os_lord_haibao_auto/ee127a1c111ea90f739f985fb99b0040.png",
+    poster: "https://vasd-cms.qq.com/vasd-cms/media/osgamewsq/20260817_6078fcd9_M%E7%AB%AF.jpg",
+  },
+  安琪拉: {
+    avatar: "https://game-os-cos.kohsocialapp.qq.com/manage/custom_os_lord_haibao_auto/c43f858a6825abf330ce927a5a000aac.png",
+    poster: "https://vasd-cms.qq.com/vasd-cms/media/osgamewsq/20260818_a90d72af_M-%E5%AE%89%E7%90%AA%E6%8B%89.jpg",
+  },
+  武凤: {
+    avatar: "https://game-os-cos.kohsocialapp.qq.com/manage/custom_os_lord_haibao_auto/ec889eb712700084082b38004774d136.png",
+    poster: "https://vasd-cms.qq.com/vasd-cms/media/osgamewsq/20260817_fbe2707d_M%E7%AB%AF.jpg",
+  },
+};
+
 async function readJson(relativePath) {
   return JSON.parse(await readFile(path.join(rootDir, relativePath), "utf8"));
 }
@@ -228,6 +320,14 @@ function normalizePlayer(sourcePlayer, season, overrides) {
       : {}),
     versionStatus: player.versionStatus ?? "current_official",
   };
+
+  const officialMedia =
+    season.id === "s1" ? OFFICIAL_S1_PLAYER_MEDIA[player.name] : undefined;
+  if (officialMedia) {
+    normalized.avatar = officialMedia.avatar;
+    normalized.poster = officialMedia.poster;
+    normalized.localPoster = `/images/${season.id}/player/${id}-portrait.webp`;
+  }
 
   if (Array.isArray(player.cards)) {
     normalized.cards = player.cards.map((sourceCard) => {

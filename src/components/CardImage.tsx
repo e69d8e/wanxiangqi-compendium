@@ -26,16 +26,22 @@ export function CardImage({
   priority,
 }: Props) {
   const localSrc = resolveLocalAsset(item.localImage);
-  const preferred = full ? item.image || item.poster || localSrc : localSrc;
-  const [src, setSrc] = useState(preferred);
-  const [failed, setFailed] = useState(false);
+  const localPosterSrc = resolveLocalAsset(item.localPoster);
+  const candidates = (
+    full
+      ? [localPosterSrc, item.image, item.poster, localSrc]
+      : [localSrc, item.image, item.avatar]
+  ).filter((value, index, list): value is string => Boolean(value) && list.indexOf(value) === index);
+
+  const primarySrc = candidates[0] ?? '';
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    setSrc(preferred);
-    setFailed(false);
-  }, [preferred, item.id]);
+    setAttempt(0);
+  }, [primarySrc, item.id]);
 
-  if (failed) {
+  const src = candidates[attempt];
+  if (!src) {
     return (
       <div
         className={`image-fallback ${className}`}
@@ -50,8 +56,8 @@ export function CardImage({
 
   // Reserve explicit aspect-ratio dimensions to prevent CLS
   const isPortrait = full && item.kind === 'player';
-  const width = full ? 320 : 160;
-  const height = isPortrait ? 426 : width;
+  const width = isPortrait ? 300 : full ? 320 : 160;
+  const height = isPortrait ? 400 : width;
   // Never combine fetchPriority="high" with loading="lazy"
   const loading = priority === 'high' || eager ? 'eager' : 'lazy';
 
@@ -65,11 +71,7 @@ export function CardImage({
       loading={loading}
       decoding="async"
       fetchPriority={priority}
-      onError={() => {
-        if (src !== localSrc) setSrc(localSrc);
-        else if (item.image && src !== item.image) setSrc(item.image);
-        else setFailed(true);
-      }}
+      onError={() => setAttempt((current) => current + 1)}
     />
   );
 }

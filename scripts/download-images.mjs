@@ -1,6 +1,10 @@
+import { execFile } from "node:child_process";
 import { mkdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
+
+const execFileAsync = promisify(execFile);
 
 const rootDir = fileURLToPath(new URL("../", import.meta.url));
 const dataDir = path.join(rootDir, "src", "data");
@@ -10,6 +14,8 @@ const REQUEST_TIMEOUT_MS = 30_000;
 const MAX_ATTEMPTS = 2;
 
 const requestedSeason = process.argv.find((arg) => arg.startsWith("--season="))?.split("=")[1];
+const requestedKind = process.argv.find((arg) => arg.startsWith("--kind="))?.split("=")[1];
+const forceDownload = process.argv.includes("--force");
 const config = JSON.parse(await readFile(path.join(rootDir, "seasons.config.json"), "utf8"));
 const seasonIds = requestedSeason
   ? config.seasons.filter((season) => season.id === requestedSeason).map((season) => season.id)
@@ -25,6 +31,60 @@ const sources = [
   { file: "effects.json", kind: "effect", remote: (item) => item.thumbnail || item.image },
   { file: "players.json", kind: "player", remote: (item) => item.avatar || item.portrait },
 ];
+const activeSources = requestedKind
+  ? sources.filter((source) => source.kind === requestedKind)
+  : sources;
+if (requestedKind && activeSources.length === 0) {
+  throw new Error(`未知分类：${requestedKind}`);
+}
+
+function isWebpBuffer(buffer) {
+  return (
+    buffer.length >= 12 &&
+    buffer.subarray(0, 4).toString("ascii") === "RIFF" &&
+    buffer.subarray(8, 12).toString("ascii") === "WEBP"
+  );
+}
+
+async function detectPillowWebp() {
+  for (const pythonBin of ["python3", "python"]) {
+    try {
+      const { stdout } = await execFileAsync(
+        pythonBin,
+        ["-c", "from PIL import features; print('ok' if features.check('webp') else '')"],
+        { timeout: 5000 },
+      );
+      if (stdout.trim() === "ok") return pythonBin;
+    } catch {
+      // try next python binary
+    }
+  }
+  return null;
+}
+
+const pillowPythonBin = await detectPillowWebp();
+
+async function transcodeToWebp(inputPath, outputPath, maxWidth) {
+  if (!pillowPythonBin) return false;
+  const script = [
+    "import sys",
+    "from PIL import Image",
+    "src, dst, max_w = sys.argv[1], sys.argv[2], int(sys.argv[3])",
+    "with Image.open(src) as img:",
+    "    if img.mode not in ('RGB', 'RGBA'):",
+    "        img = img.convert('RGBA' if 'A' in img.getbands() else 'RGB')",
+    "    if max_w > 0 and img.width > max_w:",
+    "        h = max(1, round(img.height * max_w / img.width))",
+    "        img = img.resize((max_w, h), Image.Resampling.LANCZOS)",
+    "    img.save(dst, format='WEBP', quality=84, method=6)",
+  ].join("\n");
+  await execFileAsync(
+    pillowPythonBin,
+    ["-c", script, inputPath, outputPath, String(maxWidth ?? 0)],
+    { timeout: 30_000 },
+  );
+  return true;
+}
 
 async function readSeasonJson(seasonId, filename) {
   return JSON.parse(
@@ -38,18 +98,18 @@ function remoteUrl(value, season) {
   return new URL(value, season.sourceUrl).href;
 }
 
-function resolveTarget(item, seasonId) {
+function resolveTarget(localPath, seasonId, fieldLabel = "localImage") {
   if (
-    typeof item.localImage !== "string" ||
-    !item.localImage.startsWith(`/images/${seasonId}/`) ||
-    !item.localImage.endsWith(".webp")
+    typeof localPath !== "string" ||
+    !localPath.startsWith(`/images/${seasonId}/`) ||
+    !localPath.endsWith(".webp")
   ) {
-    throw new Error(`非法 localImage：${item.localImage ?? "缺失"}`);
+    throw new Error(`非法 ${fieldLabel}：${localPath ?? "缺失"}`);
   }
   const target = path.resolve(
     rootDir,
     "public",
-    item.localImage.replace(/^\/+/, ""),
+    localPath.replace(/^\/+/, ""),
   );
   if (!target.startsWith(`${imagesDir}${path.sep}`)) {
     throw new Error(`图片目标越出 public/images：${target}`);
@@ -93,7 +153,7 @@ async function fetchImage(url) {
 
 const jobs = [];
 for (const season of config.seasons.filter((entry) => seasonIds.includes(entry.id))) {
-  for (const source of sources) {
+  for (const source of activeSources) {
     const items = await readSeasonJson(season.id, source.file);
     for (const item of items) {
       if (item.kind !== source.kind) {
@@ -105,8 +165,20 @@ for (const season of config.seasons.filter((entry) => seasonIds.includes(entry.i
         name: item.name,
         kind: item.kind,
         url: remoteUrl(source.remote(item), season),
-        target: resolveTarget(item, season.id),
+        target: resolveTarget(item.localImage, season.id, "localImage"),
+        maxWidth: item.kind === "player" ? 360 : undefined,
       });
+      if (item.localPoster) {
+        jobs.push({
+          season: season.id,
+          id: `${item.id}-portrait`,
+          name: `${item.name}立绘`,
+          kind: item.kind,
+          url: remoteUrl(item.poster, season),
+          target: resolveTarget(item.localPoster, season.id, "localPoster"),
+          maxWidth: 450,
+        });
+      }
     }
   }
 }
@@ -120,20 +192,31 @@ let cursor = 0;
 
 async function processJob(job, index) {
   const label = `${job.season}/${job.kind}/${job.id}（${job.name}）`;
-  let temporaryTarget;
+  let rawTemporary;
+  let webpTemporary;
   try {
     if (!job.url) throw new Error("缺少远程图片 URL");
-    if (await fileExists(job.target)) {
+    if (!forceDownload && (await fileExists(job.target))) {
       skipped += 1;
       return;
     }
 
     await mkdir(path.dirname(job.target), { recursive: true });
     const bytes = await fetchImage(job.url);
-    temporaryTarget = `${job.target}.${process.pid}.${index}.tmp`;
-    await writeFile(temporaryTarget, bytes);
-    await rename(temporaryTarget, job.target);
-    temporaryTarget = undefined;
+    rawTemporary = `${job.target}.${process.pid}.${index}.raw.tmp`;
+    await writeFile(rawTemporary, bytes);
+
+    if (!isWebpBuffer(bytes) && pillowPythonBin) {
+      webpTemporary = `${job.target}.${process.pid}.${index}.tmp.webp`;
+      await transcodeToWebp(rawTemporary, webpTemporary, job.maxWidth);
+      await rm(rawTemporary, { force: true });
+      rawTemporary = undefined;
+      await rename(webpTemporary, job.target);
+      webpTemporary = undefined;
+    } else {
+      await rename(rawTemporary, job.target);
+      rawTemporary = undefined;
+    }
     downloaded += 1;
   } catch (error) {
     failures.push({
@@ -144,9 +227,11 @@ async function processJob(job, index) {
       url: job.url,
       error: error instanceof Error ? error.message : String(error),
     });
-    if (temporaryTarget) {
-      // temporaryTarget 由已校验的 job.target 派生，且仍位于 public/images 内。
-      await rm(temporaryTarget, { force: true }).catch(() => {});
+    for (const tempFile of [rawTemporary, webpTemporary]) {
+      if (tempFile) {
+        // 临时路径由已校验的 job.target 派生，且仍位于 public/images 内。
+        await rm(tempFile, { force: true }).catch(() => {});
+      }
     }
     console.error(`失败 ${label}：${failures.at(-1).error}`);
   } finally {

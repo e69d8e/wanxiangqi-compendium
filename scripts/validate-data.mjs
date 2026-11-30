@@ -94,6 +94,35 @@ for (const season of seasons) {
     } catch {
       failures.push(`${season.id} 缺少图片文件：${item.localImage}`);
     }
+    if (item.localPoster) {
+      check(
+        typeof item.localPoster === "string" &&
+          item.localPoster.startsWith(`/images/${season.id}/`) &&
+          item.localPoster.endsWith(".webp"),
+        `${season.id}/${item.localPoster} 立绘路径不合法`,
+      );
+      const posterFile = path.join(publicDir, item.localPoster.replace(/^\//, ""));
+      try {
+        await access(posterFile);
+      } catch {
+        failures.push(`${season.id} 缺少立绘文件：${item.localPoster}`);
+      }
+    }
+  }
+
+  const seenAvatars = new Map();
+  const seenPosters = new Map();
+  for (const player of datasets.player) {
+    if (player.avatar) {
+      const prev = seenAvatars.get(player.avatar);
+      check(!prev, `${season.id} 棋手头像重复：${player.name} 与 ${prev} 共用 ${player.avatar}`);
+      seenAvatars.set(player.avatar, player.name);
+    }
+    if (player.poster) {
+      const prev = seenPosters.get(player.poster);
+      check(!prev, `${season.id} 棋手立绘重复：${player.name} 与 ${prev} 共用 ${player.poster}`);
+      seenPosters.set(player.poster, player.name);
+    }
   }
 
   if (season.research.announcementOverrides) {
