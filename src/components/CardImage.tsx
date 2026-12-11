@@ -17,6 +17,12 @@ function resolveLocalAsset(src: string | undefined): string {
   return `${base.endsWith('/') ? base : `${base}/`}${src.slice(1)}`;
 }
 
+// 远程兜底图必须是绝对地址：S2 数据集的图片字段是来源站根相对路径（/datasets/…），
+// 直接使用会在本站域名下 404，因此只接受 http(s) 绝对地址，缺失时回退到本地图片或占位。
+function resolveRemoteAsset(src: string | undefined): string {
+  return src && /^https?:\/\//.test(src) ? src : '';
+}
+
 export function CardImage({
   item,
   className = '',
@@ -29,8 +35,8 @@ export function CardImage({
   const localPosterSrc = resolveLocalAsset(item.localPoster);
   const candidates = (
     full
-      ? [localPosterSrc, item.image, item.poster, localSrc]
-      : [localSrc, item.image, item.avatar]
+      ? [localPosterSrc, resolveRemoteAsset(item.image), resolveRemoteAsset(item.poster), localSrc]
+      : [localSrc, resolveRemoteAsset(item.image), resolveRemoteAsset(item.avatar)]
   ).filter((value, index, list): value is string => Boolean(value) && list.indexOf(value) === index);
 
   const primarySrc = candidates[0] ?? '';
@@ -55,7 +61,8 @@ export function CardImage({
   }
 
   // Reserve explicit aspect-ratio dimensions to prevent CLS
-  const isPortrait = full && item.kind === 'player';
+  // S2 棋手的主图（portrait）是 900×900 透明方图，按方图预留尺寸；其余棋手沿用 3:4 立绘。
+  const isPortrait = full && item.kind === 'player' && !item.portrait;
   const width = isPortrait ? 300 : full ? 320 : 160;
   const height = isPortrait ? 400 : width;
   // Never combine fetchPriority="high" with loading="lazy"

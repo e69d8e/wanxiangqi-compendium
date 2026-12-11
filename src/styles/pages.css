@@ -550,6 +550,11 @@
     background: var(--ink-2);
   }
 
+  /* 奇数个阵营时最后一张独占一行，避免末行留出空格子 */
+  .faction-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
   .faction-mark {
     display: grid;
     place-items: center;

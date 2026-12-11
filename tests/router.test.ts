@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { makeHash, makeItemHash, makeToySharePath, readHash } from '../src/lib/router';
-import { itemById } from '../src/data';
+import { getSeason } from '../src/data';
 
 describe('hash 路由', () => {
   it('无参数时输出视图路径', () => {
@@ -34,7 +34,7 @@ describe('hash 路由', () => {
   });
 
   it('makeItemHash 保留同视图筛选条件并在跨视图时切换目标分类', () => {
-    const hero = itemById.get('hero-sunbin')!;
+    const hero = getSeason('s1').itemById.get('hero-sunbin')!;
     const sameView = makeItemHash(hero, 's1', 'heroes', new URLSearchParams({ filter: '河洛' }));
     expect(sameView).toBe('#/heroes?filter=%E6%B2%B3%E6%B4%9B&season=s1&item=hero-sunbin');
 

@@ -107,7 +107,11 @@ export function DetailDrawer({
         </p>
       )}
 
-      <div className={`drawer-hero drawer-${item.kind}`}>
+      <div
+        className={`drawer-hero drawer-${item.kind}${
+          item.kind === 'player' && item.portrait ? ' has-square-art' : ''
+        }`}
+      >
         <CardImage item={item} full eager decorative className="drawer-image" />
         <div className="drawer-heading">
           <div className="eyebrow">
@@ -122,7 +126,8 @@ export function DetailDrawer({
       </div>
 
       <div className="drawer-content">
-        {item.original && (
+        {/* S2 棋手的 original 与第一条技能文本完全相同，技能区已经展示，这里不再重复。 */}
+        {item.original && !(item.kind === 'player' && item.skillSections?.length) && (
           <section className="detail-section primary-effect">
             <span className="section-index">01 / 卡牌效果</span>
             <p>{item.original}</p>
@@ -163,6 +168,22 @@ export function DetailDrawer({
                 ))}
               </div>
             ) : null}
+          </section>
+        )}
+
+        {item.energy && (
+          <section className="detail-section">
+            <span className="section-index">03 / 法力</span>
+            <div className="stats-grid">
+              <div>
+                <span>初始法力值</span>
+                <strong>{formatNumber(item.energy.initial)}</strong>
+              </div>
+              <div>
+                <span>法力值上限</span>
+                <strong>{formatNumber(item.energy.maximum)}</strong>
+              </div>
+            </div>
           </section>
         )}
 

@@ -78,6 +78,11 @@ const OMITTED_METADATA_KEYS = new Set([
   "posterSource",
   "avatarSource",
   "sourceCollection",
+  // S2 数据集的 statModels 是未文档化的成长数值模型（每英雄约 19 KB，合计 1.8 MB），
+  // 站点未展示也无法核对口径，原始数据保留在 .research 源文件中。
+  "statModels",
+  // S2 棋手的 datasetReading 与 skillSections[].cards 重复；关联卡已在下方汇总为 cards。
+  "datasetReading",
 ]);
 
 // 官方 S1 棋手双图源映射：
@@ -305,7 +310,58 @@ const PLAYER_CARD_KEYS = [
   "sourceCardIDs",
 ];
 
+// S2 棋手把关联卡拆在 skillSections[].cards 与 datasetReading.otherCards 中，
+// datasetReading.cardCount 是数据集给出的权威计数；这里汇总成与 S1 一致的 cards 列表。
+function derivePlayerCards(sourcePlayer) {
+  const reading = sourcePlayer.datasetReading;
+  if (!reading) return undefined;
+
+  const cards = [];
+  const seen = new Set();
+  const push = (card) => {
+    if (seen.has(card.id)) return;
+    seen.add(card.id);
+    cards.push({
+      id: Number(card.id),
+      name: card.name,
+      description: card.description,
+      ...(Array.isArray(card.previewCardIDs)
+        ? { previewCardIDs: card.previewCardIDs.map(Number) }
+        : {}),
+    });
+  };
+  for (const section of sourcePlayer.skillSections ?? []) {
+    for (const card of section.cards ?? []) push(card);
+  }
+  for (const card of reading.otherCards ?? []) push(card);
+
+  if (reading.cardCount != null && cards.length !== reading.cardCount) {
+    throw new Error(
+      `${sourcePlayer.name} 关联卡数量与数据集不一致：汇总 ${cards.length}，cardCount ${reading.cardCount}`,
+    );
+  }
+  return cards;
+}
+
+// S1 技能段已是站点结构（部分条目没有 cardId）；S2 技能段附带嵌套卡牌且 cardId 为字符串，
+// 这里把 S2 技能段整理为与 S1 相同的字段。
+function normalizeSkillSection(section) {
+  if (!Array.isArray(section.cards)) return section;
+  const cardId = Number(section.cardId);
+  if (!Number.isFinite(cardId)) {
+    throw new Error(`技能段缺少数值 cardId：${section.name ?? "未知"}`);
+  }
+  return {
+    type: section.type,
+    name: section.name,
+    text: section.text,
+    cardId,
+    currentOfficial: section.cards[0]?.currentOfficial ?? true,
+  };
+}
+
 function normalizePlayer(sourcePlayer, season, overrides) {
+  const derivedCards = derivePlayerCards(sourcePlayer);
   const player = withoutOmittedMetadata(sourcePlayer);
   const id = player.id ?? `player-${player.lordId}`;
   if (!player.lordId && !player.id) {
@@ -349,18 +405,20 @@ function normalizePlayer(sourcePlayer, season, overrides) {
       }
       return card;
     });
+  } else if (derivedCards) {
+    normalized.cards = derivedCards;
   }
 
   if (Array.isArray(normalized.skillSections)) {
     normalized.skillSections = normalized.skillSections.map((section) => {
+      const base = normalizeSkillSection(section);
       const override = overrides.find(
         (entry) =>
-          entry.player === player.name &&
-          entry.cardId === Number(section.cardId),
+          entry.player === player.name && entry.cardId === base.cardId,
       );
-      if (!override) return section;
+      if (!override) return base;
       return {
-        ...section,
+        ...base,
         text: override.text,
         sourceUpdate: { ...override.source },
         imageStatus: "已按公告修订；卡面图片保留官网原件",

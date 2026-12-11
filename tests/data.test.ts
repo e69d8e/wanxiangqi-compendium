@@ -4,75 +4,127 @@ import {
   dataByKind,
   defaultSeason,
   getSeason,
-  heroes,
   itemById,
   meta,
-  players,
   seasons,
 } from '../src/data';
 import { isCurrent, statusLabel } from '../src/lib/catalog';
 import { coreRules, glossary, keywordGlossary, triggerKeywordGlossary, upgradeCosts } from '../src/data/mechanics';
 
+const s1 = getSeason('s1');
+const s2 = getSeason('s2');
+
 describe('数据集完整性', () => {
-  it('分类数量与 meta 一致', () => {
-    expect(heroes.length).toBe(86);
-    expect(players.length).toBe(21);
-    expect(dataByKind.talent.length).toBe(300);
-    expect(dataByKind.equipment.length).toBe(95);
-    expect(dataByKind.effect.length).toBe(101);
-    expect(allItems.length).toBe(603);
-    expect(meta.totalCount).toBe(603);
+  it('S1 分类数量与 meta 一致', () => {
+    expect(s1.dataByKind.hero.length).toBe(86);
+    expect(s1.dataByKind.player.length).toBe(21);
+    expect(s1.dataByKind.talent.length).toBe(300);
+    expect(s1.dataByKind.equipment.length).toBe(95);
+    expect(s1.dataByKind.effect.length).toBe(101);
+    expect(s1.allItems.length).toBe(603);
+    expect(s1.meta.totalCount).toBe(603);
+  });
+
+  it('S2 分类数量与 meta 一致', () => {
+    expect(s2.dataByKind.hero.length).toBe(98);
+    expect(s2.dataByKind.player.length).toBe(22);
+    expect(s2.dataByKind.talent.length).toBe(295);
+    expect(s2.dataByKind.equipment.length).toBe(110);
+    expect(s2.dataByKind.effect.length).toBe(118);
+    expect(s2.allItems.length).toBe(643);
+    expect(s2.meta.totalCount).toBe(643);
+  });
+
+  it('默认赛季导出指向 S2', () => {
+    expect(defaultSeason.meta.id).toBe('s2');
+    expect(meta.totalCount).toBe(643);
+    expect(allItems).toBe(s2.allItems);
+    expect(dataByKind).toBe(s2.dataByKind);
+    expect(itemById).toBe(s2.itemById);
   });
 
   it('当前收录数与 meta 一致', () => {
-    expect(allItems.filter(isCurrent).length).toBe(meta.currentCount);
-    expect(meta.currentCount).toBe(581);
-    for (const [kind, counts] of Object.entries(meta.counts)) {
-      const items = dataByKind[kind as keyof typeof dataByKind];
-      expect(items.length, kind).toBe(counts.total);
-      expect(items.filter(isCurrent).length, kind).toBe(counts.current);
+    expect(s1.meta.currentCount).toBe(581);
+    expect(s2.meta.currentCount).toBe(643);
+    for (const season of seasons) {
+      expect(season.allItems.filter(isCurrent).length, season.meta.id).toBe(season.meta.currentCount);
+      for (const [kind, counts] of Object.entries(season.meta.counts)) {
+        const items = season.dataByKind[kind as keyof typeof season.dataByKind];
+        expect(items.length, `${season.meta.id}/${kind}`).toBe(counts.total);
+        expect(items.filter(isCurrent).length, `${season.meta.id}/${kind}`).toBe(counts.current);
+      }
     }
   });
 
   it('id 唯一，且条目必须有名称、来源与本地图片', () => {
-    expect(itemById.size).toBe(allItems.length);
-    for (const item of allItems) {
-      expect(item.name, item.id).toBeTruthy();
-      expect(item.sourceUrl, item.id).toMatch(/^https?:\/\//);
-      expect(item.localImage, item.id).toMatch(/^\/images\//);
-      expect(item.searchText.length, item.id).toBeGreaterThan(0);
+    for (const season of seasons) {
+      expect(season.itemById.size, season.meta.id).toBe(season.allItems.length);
+      for (const item of season.allItems) {
+        expect(item.name, item.id).toBeTruthy();
+        expect(item.sourceUrl, item.id).toMatch(/^https?:\/\//);
+        expect(item.localImage, item.id).toMatch(/^\/images\//);
+        expect(item.searchText.length, item.id).toBeGreaterThan(0);
+      }
     }
   });
 
-  it('每个英雄都有技能与基础属性', () => {
-    for (const hero of heroes) {
+  it('每个英雄都有技能与三段强化；S1 另有基础属性，S2 另有能量', () => {
+    for (const hero of s1.heroes) {
       expect(hero.officialSkill?.name, hero.id).toBeTruthy();
       expect(hero.officialSkill?.enhancements?.length, hero.id).toBe(3);
       expect(hero.rawBaseStats?.hp, hero.id).toBeGreaterThan(0);
     }
+    for (const hero of s2.heroes) {
+      expect(hero.officialSkill?.name, hero.id).toBeTruthy();
+      expect(hero.officialSkill?.enhancements?.length, hero.id).toBe(3);
+      expect(hero.energy?.initial, hero.id).toBeGreaterThanOrEqual(0);
+      expect(hero.energy?.maximum, hero.id).toBeGreaterThanOrEqual(0);
+    }
   });
 
-  it('每个棋手都有唯一头像、唯一竖版立绘与本地双图', () => {
+  it('S1 棋手都有唯一头像、唯一竖版立绘与本地双图', () => {
     const avatars = new Set<string>();
     const posters = new Set<string>();
-    for (const player of players) {
+    for (const player of s1.players) {
       expect(player.avatar, player.id).toMatch(/^https?:\/\//);
       expect(player.poster, player.id).toMatch(/^https?:\/\//);
       expect(player.localPoster, player.id).toMatch(/^\/images\/s1\/player\/.*-portrait\.webp$/);
       avatars.add(player.avatar!);
       posters.add(player.poster!);
     }
-    expect(avatars.size).toBe(players.length);
-    expect(posters.size).toBe(players.length);
+    expect(avatars.size).toBe(s1.players.length);
+    expect(posters.size).toBe(s1.players.length);
+  });
+
+  it('S2 棋手都有唯一头像、来源站立绘与数值型关联卡', () => {
+    const avatars = new Set<string>();
+    const portraits = new Set<string>();
+    for (const player of s2.players) {
+      expect(player.avatar, player.id).toMatch(/^\/datasets\/s2-live-20261210\/media\//);
+      expect(player.portrait, player.id).toMatch(/^\/datasets\/s2-live-20261210\/media\//);
+      avatars.add(player.avatar!);
+      portraits.add(player.portrait!);
+      expect(player.skillSections?.length, player.id).toBeGreaterThan(0);
+      for (const section of player.skillSections ?? []) {
+        expect(typeof section.cardId, `${player.id}/${section.name}`).toBe('number');
+      }
+      for (const card of player.cards ?? []) {
+        expect(typeof card.id, `${player.id}/${card.name}`).toBe('number');
+        expect(card.description, `${player.id}/${card.name}`).toBeTruthy();
+      }
+    }
+    expect(avatars.size).toBe(s2.players.length);
+    expect(portraits.size).toBe(s2.players.length);
   });
 });
 
 
 describe('多赛季数据', () => {
-  it('至少加载一个赛季，默认赛季有效', () => {
-    expect(seasons.length).toBeGreaterThanOrEqual(1);
-    expect(defaultSeason.meta.id).toBe('s1');
+  it('加载 S1 与 S2，默认赛季为 S2', () => {
+    expect(seasons.map((season) => season.meta.id)).toEqual(['s1', 's2']);
+    expect(defaultSeason.meta.id).toBe('s2');
     expect(getSeason('s1').meta.id).toBe('s1');
+    expect(getSeason('s2').meta.id).toBe('s2');
     expect(getSeason('not-a-season')).toBe(defaultSeason);
   });
 
@@ -100,9 +152,81 @@ describe('多赛季数据', () => {
   });
 });
 
-describe('公告修订层', () => {
+describe('S2 赛季内容', () => {
+  it('版本信息来自 v2.0.3 公告', () => {
+    expect(s2.meta.currentPatch).toBe('v2.0.3');
+    expect(s2.meta.patchDate).toBe('2026-12-11');
+    expect(s2.meta.latestPatch?.version).toBe('v2.0.3');
+    expect(s2.meta.latestPatch?.sourceUpdate.id).toBe('18971608');
+  });
+
+  it('新阵营建木与新棋手太乙已收录', () => {
+    expect(s2.heroes.filter((hero) => hero.faction === '建木')).toHaveLength(13);
+    const taiyi = s2.players.find((player) => player.name === '太乙');
+    expect(taiyi?.skillSections?.map((section) => section.name)).toEqual([
+      '日积月累',
+      '超级扭蛋机',
+      '作弊扭蛋',
+    ]);
+  });
+
+  it('S2 公告新增的 22 张英雄卡全部在库', () => {
+    const expected: Record<string, [string, number]> = {
+      '叛誓者·牛魔': ['建木', 1],
+      '妲己': ['建木', 1],
+      '初遇神明·梦奇': ['建木', 2],
+      '后羿': ['建木', 2],
+      '无忧猛士·猪八戒': ['建木', 3],
+      '杨戬': ['建木', 3],
+      '嫦娥': ['建木', 3],
+      '哪吒': ['建木', 3],
+      '赎罪之焰·太乙真人': ['建木', 4],
+      '最初的神职者·姜子牙': ['建木', 4],
+      '盘古': ['建木', 4],
+      '齐天大圣·孙悟空': ['建木', 5],
+      '女娲': ['建木', 5],
+      '真假女帝·武则天': ['河洛', 2],
+      '永不失约·百里守约': ['河洛', 4],
+      '神巫·云中神君': ['大河流域', 3],
+      '桑启': ['无阵营', 1],
+      '王昭君': ['无阵营', 2],
+      '金蝉': ['无阵营', 3],
+      '宫本武藏': ['无阵营', 4],
+      '暃': ['无阵营', 4],
+      '伽罗': ['无阵营', 5],
+    };
+    for (const [name, [faction, quality]] of Object.entries(expected)) {
+      const hero = s2.heroes.find((entry) => entry.name === name);
+      expect(hero, name).toBeTruthy();
+      expect(hero?.faction, name).toBe(faction);
+      expect(hero?.quality, name).toBe(quality);
+    }
+  });
+
+  it('S2 公告删除的 18 个天赋不再收录', () => {
+    const removed = [
+      '资深猎头', '限制性进化', '全域共鸣', '以物易物', '古币翻新', '献祭之赐',
+      '暴君归来', '卧龙威势', '勇冠三军', '乘胜追击', '生命绽放', '图腾启灵',
+      '协同一致', '身外身', '宝盒', '战争头牌', '崛起', '双生突袭',
+    ];
+    expect(s2.talents.filter((talent) => removed.includes(talent.name))).toEqual([]);
+  });
+
+  it('8 件装备使用 S2 改名后的名称', () => {
+    const renamed = ['魂归低语', '魔力洪流', '御法斗篷', '枯萎魔铠', '独锋', '余烬之拥', '剃魂利爪', '魔涌莲花'];
+    const previous = ['虚无法杖', '痛苦面具', '魔女斗篷', '不祥征兆', '冥王', '红魔', '御灵之纱', '灵泉项链'];
+    for (const name of renamed) {
+      expect(s2.equipment.some((entry) => entry.name === name), name).toBe(true);
+    }
+    for (const name of previous) {
+      expect(s2.equipment.some((entry) => entry.name === name), name).toBe(false);
+    }
+  });
+});
+
+describe('公告修订层（S1）', () => {
   const card = (playerName: string, cardId: number) => {
-    const player = players.find((entry) => entry.name === playerName);
+    const player = s1.players.find((entry) => entry.name === playerName);
     return player?.cards?.find((entry) => Number(entry.id) === cardId);
   };
 
@@ -110,7 +234,7 @@ describe('公告修订层', () => {
     const target = card('嬴律', 94352);
     expect(target?.description).toContain('单回合内合成第4次');
     expect(target?.sourceUpdate?.id).toBe('18956191');
-    expect(statusLabel(itemById.get('player-43')!)).toBe('当前收录');
+    expect(statusLabel(s1.itemById.get('player-43')!)).toBe('当前收录');
   });
 
   it('乔汐「潮汐的交响」采用 v1.9.4 文案', () => {
@@ -125,7 +249,7 @@ describe('公告修订层', () => {
   });
 
   it('无法裁定的数值分歧必须保留提示', () => {
-    const sunbin = itemById.get('hero-sunbin');
+    const sunbin = s1.itemById.get('hero-sunbin');
     expect(sunbin?.caveat).toContain('50+100%');
   });
 });

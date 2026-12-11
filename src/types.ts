@@ -81,6 +81,8 @@ export interface CatalogItem {
   derivedCards?: RelatedCard[];
   attackDistance?: number;
   attackStyle?: string;
+  /** 数据集字段名为 energy，语义是英雄的初始法力值 / 法力值上限（公告口径），不是对局货币「能量」。 */
+  energy?: { initial: number; maximum: number };
   rawBaseStats?: Record<string, number>;
   officialSkill?: {
     name: string;

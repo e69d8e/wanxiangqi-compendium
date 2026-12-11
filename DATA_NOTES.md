@@ -2,10 +2,11 @@
 
 ## 数据边界
 
-- 当前数据集定位为 **S1 正式服**，版本基线为 `v1.12.1`（2026-11-25），人工与官网原生图鉴接口核验日期为 2026-11-28。
-- 结构化卡牌来自 `.research/catalogs/{hero,equipment,talent,effect}.json`；棋手来自 `.research/player-array-1.json` 的 20 条记录与 `.research/player-wufeng.json`，合计 21 人。
+- 当前默认数据集为 **S2 正式服**（`s2-live-20261210`），版本基线 `v2.0.3`（2026-12-11）。数据集本身是 2026-12-10 16:24 的正式服快照（客户端 2.0.1.2），不含 v2.0.3 公告（18971608）的数值调整。
+- **S1 正式服**（版本基线 `v1.12.1`，2026-11-25；人工与官网原生图鉴接口核验日期 2026-11-28）自 2026-12-10 起归档，只读保留。
+- 结构化卡牌来自 `.research/seasons/<赛季>/explorer-catalogs/{hero,equipment,talent,effect}.json`；棋手来自同赛季目录的 `players.json`（S1 另有 `players-wufeng.json`）。S2 共 621 张卡牌 + 22 名棋手 = 643 条；S1 共 582 张卡牌 + 21 名棋手 = 603 条。
 - 输出保留 `historical_pending` 记录用于追溯，但“当前数”只统计 `versionStatus !== "historical_pending"` 的条目。`supplementary` 因不属于 `historical_pending`，按此口径计入当前数；因此分类当前数不一定等于原始 catalog 的 `currentCount`。
-- **S2、建木、太乙不得混入本数据集。** 后续赛季或未核验角色应单独存放、单独标注，不能借更新 S1 文件的方式加入，也不能用新赛季文本覆盖当前正式服记录。
+- **赛季之间不得互相混入。** S2 的建木、太乙等内容只存在于 `src/data/seasons/s2/`，S1 文件不再更新；体验服（`environment=test`）数据集不写入 `seasons.config.json`，也不进入页面。
 - `formal`、`resource`、`trigger` 等研究性归纳与 `original`、`rawBaseStats` 等原始资料并存时，不应把归纳文本当作官方原文。
 
 ## 版本与证据优先级
@@ -30,6 +31,8 @@
 | 安琪拉 | 95163 打扫战场 | 100% → 125% | 18940994 |
 
 构建后会逐条断言（文本 + `sourceUpdate.id/date`），`npm run validate:data` 也会再验一次。
+
+S2 没有建立公告覆盖层：`seasons.config.json` 中 s2 的 `research.announcementOverrides` 为 `false`，构建与 `validate:data` 都不套用 `CARD_OVERRIDES`。S2 公告的数值调整只记录在 `src/data/mechanics.ts` 的 `latestPatch`，没有写回卡面。
 ### 数值分歧层（`ITEM_CAVEATS`）
 
 与公告修订分开：`ITEM_CAVEATS` 用于**无法裁定、但必须如实提示**的数值分歧。当前 1 条——`hero-sunbin`（孙膑·时空爆弹）：镜像图鉴作 `100+100%`，多家第三方攻略作 `50+100%`。注入后写入 `CatalogItem.caveat`，详情抽屉以朱砂色「数值分歧 · 待端内复核」块展示；`validate:data` 断言该字段存在，避免被无意删除。
@@ -51,6 +54,12 @@
 | `image`、`thumbnail`、`avatar` | 保留远程原值；`localImage` 是另加的站内图片路径，不替换远程字段 |
 | `sourceUrl` | 卡牌为 `https://wzwxq.com/explore/<id>`，棋手为 `https://wzwxq.com/players`；棋手关联卡内的 `sourceUrl` 仍指原卡面来源 |
 | `officialUrl` | 官网图鉴 `https://wxq.qq.com/cp/a20260707sfgw/index.html`：棋手 `#page3`，卡牌 `#page4`；玩法规则另使用 `officialGuideUrl` 指向新手指引 |
+| `sourceUrl`（S2） | 卡牌为 `https://wzwxq.com/datasets/s2-live-20261210/explore/<id>`，棋手为 `https://wzwxq.com/datasets/s2-live-20261210/players` |
+| `datasetId`、`datasetBound`、`version` | S2 条目的数据集绑定标记（`s2-live-20261210` / `true` / `S2 正式服`），原样保留 |
+| S2 远程图片字段 `image`、`cardImage`、`thumbnail`、`icon`、`portrait`、`awakeImage` | 来源站根相对路径 `/datasets/<datasetId>/media/<sha256>.webp`；站内路径是另加的 `localImage`（`/images/s2/<kind>/<id>.webp`），远程字段不替换 |
+| 棋手 `avatar`、`portrait`、`portraitFit`、`portraitWidth/Height`、`sourceId`、`aliases` | S2 棋手 `avatar` 只有 112×112，卡片主图取 `portrait`；S1 棋手没有这些字段 |
+| `energy` | S2 英雄的初始法力值 / 法力值上限（数据集字段名为 energy，语义是法力，不是对局货币「能量」） |
+| S2 目录原始字段 `routeAliases`、`descriptionPlain`、`imageKind`、`statBindings`、`mechanicLinks`、`talentGroup`、`talentAffiliations`、`combatCategory`、`atlasSubType`、`subtype`、`acquisition` | 默认保留，不做归纳改写 |
 | `meta.json` | 由实际输出重新计数，记录版本、核验日期、赛季、分类总数/当前数及官方/知识站 URL；`counts`（`total/current`）与 `sourceUrl` 是兼容现有 `CatalogMeta` 类型的别名，详细分类同时保留在 `categories`（`totalCount/currentCount`） |
 
 构建时会递归移除巨型 `posterSource`、`avatarSource`、`sourceCollection` 元数据，其余有展示价值的字段默认保留。武凤没有 `cards` 是允许的，不补造关联卡。
@@ -60,29 +69,31 @@
 - `src/data/mechanics.ts` 的 `coreRules` 依据[官网新手指引](https://wxq.qq.com/cp/a202609xszy/)整理，包括 6 名棋手、60 初始生命值、天赋三选一、6 级专属、英雄 1–999 级、购牌/出售能量、能量累积和竞拍规则。
 - `upgradeCosts` 的 1→2/2→3/3→4/4→5/5→6 能量为 **社区数据，待复核**，所以导出 `verification = "community"`，不能显示成已获当前官方公告确认。
 - 社区来源：[3DM 手游攻略](https://shouyou.3dmgame.com/gl/639843.html)、[豌豆荚攻略](https://www.wandoujia.com/strategy/18193987052139386997.html)。后续若公告或游戏内实测有不同结果，应更新数值、来源和核验状态。
-- `latestPatch` 只记录上述嬴律「并购红利」变化，不汇总无关条目。
+- `latestPatch` 在 S1 记录嬴律「并购红利」变化；S2 记录 v2.0.3 公告（18971608）的调整要点，不汇总无关条目。
 
 ## 图片边界
 
-- `download-images.mjs` 下载主条目的 `thumbnail`（缺失时用 `image`）以及棋手 `avatar`，写入 `public/images/<kind>/<id>.webp`。
+- `download-images.mjs` 在 S1 下载主条目的 `thumbnail`（缺失时用 `image`）以及棋手 `avatar`，写入 `public/images/<kind>/<id>.webp`。
 - 已存在文件会跳过；单张失败只记录，不中断其余下载。关联卡图片不批量下载，仍使用远程地址。
 - `localImage` 是固定路径约定；远程 `image/thumbnail/avatar` 始终保留，便于回退和追溯。
+- S2（`--season=s2`）写入 `public/images/s2/<kind>/<id>.webp`：卡牌取 `icon`（900×900 方形头像/图标，限宽 480px；与 S1 的方形 `thumbnail` 同构，放进方形图框不会被裁切），棋手取 `portrait || avatar`（有 `portrait` 时限宽 450px），统一转码为 WebP（quality 84）。S2 的 `cardImage`（607×848 整张卡面，含卡名横幅与效果文字）不用于列表：图框是 `object-fit: cover` 的方形，居中裁切会露出半截文字。S1 没有 `icon` 的条目按 `thumbnail || image` 回退，规则等价不变。
+- 来源站对并发敏感：脚本遇到 HTTP 403/429 会立即停止整批下载并保留已完成的文件。恢复后用 `--concurrency=1 --delay=1500` 重跑即可续传，已存在的文件不会重复下载。不要改用第三方图片代理绕过限流。
 
 ## 更新办法
 
-1. 更新 `.research` 中对应的公开原始资料，并核对版本、公告 ID、日期和证据层级；不要把 S2/建木/太乙混入 S1 输入。
-2. 如有正式服公告修订，优先修订对应原始条目或有明确目标的构建规则，避免全局文本替换。棋手技能与关联卡需分别核对。
+1. 更新 `.research/seasons/<赛季>` 中对应的公开原始资料，并核对版本、公告 ID、日期和证据层级；不要把其他赛季或体验服（`environment=test`）数据混入当前赛季输入。S1 已归档，不再更新。
+2. 如有正式服公告修订，优先修订对应原始条目或有明确目标的构建规则，避免全局文本替换。棋手技能与关联卡需分别核对。S2 当前不套用公告修订。
 3. 运行构建：
 
    ```bash
-   node scripts/build-data.mjs
+   npm run build:data   # node scripts/build-data.mjs：按 seasons.config.json 生成各赛季数据
    ```
 
-4. 检查 `meta.json` 的总数/当前数、嬴律 94352 文本和 `sourceUpdate`，并确认帝临等其他条目的版本没有被顺带修改。
+4. 检查 `meta.json` 的总数/当前数：S2 应为 643 条（英雄 98 / 装备 110 / 天赋 295 / 效果 118 / 棋手 22）。若重建了 S1 归档数据，再核对嬴律 94352 文本和 `sourceUpdate`，并确认帝临等其他条目的版本没有被顺带修改。
 5. 再运行图片下载：
 
    ```bash
-   node scripts/download-images.mjs
+   npm run images -- --season=s2
    ```
 
 6. 查看脚本输出的下载、跳过和失败数量；对失败条目核对远程 URL 后重跑。已存在的成功文件不会重复下载。

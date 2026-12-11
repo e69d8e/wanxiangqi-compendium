@@ -1,11 +1,11 @@
 {
-  "defaultSeason": "s1",
+  "defaultSeason": "s2",
   "seasons": [
     {
       "id": "s1",
       "label": "S1 正式服",
       "shortLabel": "S1",
-      "status": "live",
+      "status": "archive",
       "order": 1,
       "datasetId": "s1-live",
       "sourceUrl": "https://wzwxq.com/",
@@ -39,6 +39,56 @@
             {
               "label": "系统与赛季",
               "description": "优化对局内卡牌详情位置并新增 S1 荣耀殿堂说明；S1 赛季冲刺特权（全棋手限免、每日首局排位失败不掉分）持续至 12 月 9 日，S2 仍在体验服测试。"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "s2",
+      "label": "S2 正式服",
+      "shortLabel": "S2",
+      "status": "live",
+      "order": 2,
+      "datasetId": "s2-live-20261210",
+      "sourceUrl": "https://wzwxq.com/datasets/s2-live-20261210/",
+      "research": {
+        "catalogs": ".research/seasons/s2/explorer-catalogs",
+        "players": [
+          ".research/seasons/s2/players.json"
+        ],
+        "announcementOverrides": false
+      },
+      "meta": {
+        "currentPatch": "v2.0.3",
+        "patchDate": "2026-12-11",
+        "verifiedAt": "2026-12-11",
+        "officialUrl": "https://wxq.qq.com/",
+        "officialGuideUrl": "https://wxq.qq.com/cp/a202609xszy/",
+        "latestPatch": {
+          "version": "v2.0.3",
+          "date": "2026-12-11",
+          "sourceUpdate": {
+            "id": "18971608",
+            "date": "2026-12-11"
+          },
+          "title": "S2《一念·神魔》上线后的首个不停机更新",
+          "changes": [
+            {
+              "label": "卡牌说明",
+              "description": "优化【魂附武装】效果牌的卡面说明：其生成的法器仅限【建木】阵营英雄穿戴。"
+            },
+            {
+              "label": "文本勘误",
+              "description": "修复棋手百科中镜的秘技任务文本错误，以及新阵营解锁引导页面的「大河流域」文本错误。"
+            },
+            {
+              "label": "活动",
+              "description": "超级周末特权加码：活动期间排位每日首胜加分由 10 分提高到 20 分。"
+            },
+            {
+              "label": "数据快照",
+              "description": "本站 S2 数据集快照取自客户端 2.0.1.2（2026-12-10），早于本次更新；【魂附武装】卡面说明与镜的秘技任务文本仍为修订前版本，待来源站更新快照后同步。"
             }
           ]
         }

@@ -15,7 +15,13 @@ import { makeHash, makeItemHash } from '../lib/router';
 import { CardImage } from './CardImage';
 
 const featuredNames = ['吕布', '安琪拉', '敖隐', '百里玄策', '蒙犽'];
-const preferredFactions = ['河洛', '逐鹿', '三分之地', '日落海', '大河流域', '无阵营'];
+// 阵营展示顺序：已知阵营按此排列，S2 新增的建木排在最后；未列出的阵营按数据顺序追加。
+const preferredFactions = ['河洛', '逐鹿', '三分之地', '日落海', '大河流域', '无阵营', '建木'];
+const factionCountWords: Record<number, { en: string; zh: string }> = {
+  6: { en: 'SIX', zh: '六方势力，一局万象' },
+  7: { en: 'SEVEN', zh: '七方势力，一局万象' },
+};
+const factionNumerals: Record<number, string> = { 6: '六', 7: '七', 8: '八', 9: '九' };
 
 interface Props {
   season: SeasonDataset;
@@ -39,7 +45,11 @@ export function Home({ season, onNavigate, onSelect, onSearch }: Props) {
   const factions = [
     ...preferredFactions.filter((faction) => availableFactions.includes(faction)),
     ...availableFactions.filter((faction) => !preferredFactions.includes(faction)),
-  ].slice(0, 6);
+  ];
+  const factionWords = factionCountWords[factions.length] ?? {
+    en: 'MULTI',
+    zh: '各方势力，一局万象',
+  };
   const maxFactionCount = Math.max(
     1,
     ...factions.map((faction) => heroes.filter((hero) => hero.faction === faction).length),
@@ -165,7 +175,10 @@ export function Home({ season, onNavigate, onSelect, onSearch }: Props) {
           <div>
             <strong>{heroes.length}</strong>
             <span>
-              英雄棋子<small>六大阵营分类</small>
+              英雄棋子
+              <small>
+                {factionNumerals[availableFactions.length] ?? availableFactions.length} 大阵营分类
+              </small>
             </span>
           </div>
           <div>
@@ -233,9 +246,9 @@ export function Home({ season, onNavigate, onSelect, onSearch }: Props) {
         <div className="section-heading">
           <div>
             <span className="eyebrow">
-              {factions.length === 6 ? 'SIX' : 'MULTI'} FACTIONS / {meta.shortLabel}
+              {factionWords.en} FACTIONS / {meta.shortLabel}
             </span>
-            <h2>{factions.length === 6 ? '六方势力，一局万象' : '各方势力，一局万象'}</h2>
+            <h2>{factionWords.zh}</h2>
           </div>
           <p>
             阵营是英雄分类与机制线索，

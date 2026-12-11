@@ -1,17 +1,17 @@
 # 万象棋谱 · 王者万象棋资料库
 
 > **在线访问**：<https://wanxiangqi-compendium.netlify.app> · **源码仓库**：<https://github.com/e69d8e/wanxiangqi-compendium>
-> 正式服多赛季资料库 · 当前 S1 v1.12.1 · 资料核验至 2026-11-28 · 603 条结构化条目
+> 正式服多赛季资料库 · 当前 S2 v2.0.3 · 资料核验至 2026-12-11 · 643 条结构化条目
 > [![Deploy to Netlify](https://github.com/e69d8e/wanxiangqi-compendium/actions/workflows/deploy.yml/badge.svg)](https://github.com/e69d8e/wanxiangqi-compendium/actions/workflows/deploy.yml)
 
 一个可离线部署、可全文检索的《王者万象棋》资料站：英雄、棋手、天赋、装备、效果牌、玩法机制与版本公告修订，全部结构化整理，并逐条标注来源与核验状态。
 
-![风格](https://img.shields.io/badge/风格-棋盘档案馆-0D211C) ![数据](https://img.shields.io/badge/收录-603_条-brightgreen) ![赛季](https://img.shields.io/badge/正式服-S1_v1.12.1-D6B878)
+![风格](https://img.shields.io/badge/风格-棋盘档案馆-0D211C) ![数据](https://img.shields.io/badge/收录-643_条-brightgreen) ![赛季](https://img.shields.io/badge/正式服-S2_v2.0.3-D6B878)
 
 ## 内容
 
-- **603 条 S1 资料**：英雄 86 · 装备 95（当前 77）· 天赋 300（当前 299）· 效果牌 101（当前 98）· 棋手 21。后续正式赛季会以独立数据和独立页面加入。
-- **多赛季独立归档**：顶栏切换 S1 与后续正式赛季；每个赛季有自己的数量、版本、公告修订、图片与搜索索引，旧赛季不会被覆盖。
+- **643 条 S2 资料**：英雄 98 · 装备 110 · 天赋 295 · 效果牌 118 · 棋手 22。后续正式赛季会以独立数据和独立页面加入。
+- **多赛季独立归档**：顶栏切换 S2（当前）与 S1（归档，603 条：英雄 86 · 装备 95 · 天赋 300 · 效果牌 101 · 棋手 21）；每个赛季有自己的数量、版本、公告修订、图片与搜索索引，旧赛季不会被覆盖。
 - **详情抽屉**：卡牌效果 / 觉醒效果 / 英雄技能与 10·40·100 级强化 / 基础属性 / 等级成长 / 棋手技能·秘技·专属 / 关联卡 / 获取方式 / 来源链接。
 - **全站搜索**（⌘K / Ctrl K，↑↓ 选择 / ↵ 打开 / ESC 关闭）、分类维度筛选、卡片与紧凑列表双视图、URL 同步（含 `season`）、分页。
 - **玩法机制页**：11 条核心规则、36 条术语释义（18 条基础 + 11 条触发关键词 + 7 条相关机制）、棋手升级能量阶梯与计算器、最新版本公告对照。
@@ -32,6 +32,8 @@
 | 玩法机制：核心规则、能量阶梯与计算器 | 来源与核验：证据分层与数据边界 |
 
 移动端（390×844）逐页实测无横向溢出：![移动端首页](docs/screenshots/home-mobile.jpg)
+
+截图摄于 S1 时期，首页统计数字为当时的 603 条；当前 S2 为 643 条。
 
 ## 技术栈
 
@@ -61,7 +63,7 @@ npm run preview  # 本地预览构建产物
 
 ## 持续部署（push 即上线）
 
-仓库已通过 **GitHub Actions** 与 Netlify 站点连通：推送到 `main` 或手动触发 `.github/workflows/deploy.yml` 时，CI 依次执行 `npm ci` → `npm test`（21 条断言）→ `npm run validate:data` → `npm run build`，再用 Netlify CLI 做生产部署；任何一步失败都不会覆盖线上版本。
+仓库已通过 **GitHub Actions** 与 Netlify 站点连通：推送到 `main` 或手动触发 `.github/workflows/deploy.yml` 时，CI 依次执行 `npm ci` → `npm test`（37 条断言）→ `npm run validate:data` → `npm run build`，再用 Netlify CLI 做生产部署；任何一步失败都不会覆盖线上版本。
 
 需要两个仓库机密（已配置）：
 
@@ -112,11 +114,11 @@ netlify deploy --prod --dir=dist --message "..."   # 生产部署
 ## 测试
 
 ```bash
-npm test              # 21 条断言：数据完整性、多赛季隔离、知识库同步、公告修订层、数值分歧提示、机制数据、hash 路由
-npm run validate:data # 管线侧校验：数量口径、id 唯一、603 张图片、赛季隔离、7 条公告修订、禁用词
+npm test              # 37 条断言：数据完整性、多赛季隔离、知识库同步、公告修订层、数值分歧提示、机制数据、hash 路由
+npm run validate:data # 管线侧校验：数量口径、id 唯一、图片齐全、赛季隔离、7 条公告修订、禁用词
 ```
 
-两层校验互补：`npm test` 面向仓库内已生成的数据与纯函数，`validate:data` 面向原始抓取与构建过程。
+两层校验互补：`npm test` 面向仓库内已生成的数据与纯函数，`validate:data` 面向原始抓取与构建过程。`validate:data` 要求每个条目的本地图片都存在，S2 图片补齐前（来源站限流，详见 [VERIFICATION.md](./VERIFICATION.md)）这一项会报「缺少图片文件」并失败。
 
 ## 数据更新
 
@@ -143,4 +145,4 @@ WANXIANGQI.md               赛季状态、数据源、公告与更新历史知�
 
 ## 免责声明
 
-本项目为非官方粉丝向资料整理，与腾讯及《王者万象棋》官方无关；卡面与技能原文版权归原权利方所有。站内数据以正式服正式赛季为基线（当前 S1、v1.12.1），公告修订优先于静态卡面；体验服测试集不进入正式页面；社区来源的升级能量等数值已明确标注「待端内复核」。发现错漏欢迎对照 [VERIFICATION.md](./VERIFICATION.md) 的复现方式提交修正。
+本项目为非官方粉丝向资料整理，与腾讯及《王者万象棋》官方无关；卡面与技能原文版权归原权利方所有。站内数据以正式服正式赛季为基线（当前 S2、v2.0.3），公告修订优先于静态卡面；体验服测试集不进入正式页面；社区来源的升级能量等数值已明确标注「待端内复核」。发现错漏欢迎对照 [VERIFICATION.md](./VERIFICATION.md) 的复现方式提交修正。

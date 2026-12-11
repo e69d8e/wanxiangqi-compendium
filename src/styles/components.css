@@ -604,6 +604,13 @@
     object-position: center 15%;
   }
 
+  /* S2 棋手主图是透明方图：整幅显示，不裁切人物 */
+  .drawer-player.has-square-art img {
+    aspect-ratio: 1 / 1;
+    object-fit: contain;
+    object-position: center;
+  }
+
   .drawer-heading {
     padding-block-end: 0.25rem;
     min-inline-size: 0;
