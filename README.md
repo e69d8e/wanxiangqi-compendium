@@ -1,12 +1,12 @@
 # 万象棋谱 · 王者万象棋资料库
 
 > **在线访问**：<https://wanxiangqi-compendium.netlify.app> · **源码仓库**：<https://github.com/e69d8e/wanxiangqi-compendium>
-> 正式服多赛季资料库 · 当前 S2 v2.0.3 · 资料核验至 2026-12-11 · 643 条结构化条目
+> 正式服多赛季资料库 · 当前 S2 v2.1.1 · 资料核验至 2026-12-18 · 643 条结构化条目
 > [![Deploy to Netlify](https://github.com/e69d8e/wanxiangqi-compendium/actions/workflows/deploy.yml/badge.svg)](https://github.com/e69d8e/wanxiangqi-compendium/actions/workflows/deploy.yml)
 
 一个可离线部署、可全文检索的《王者万象棋》资料站：英雄、棋手、天赋、装备、效果牌、玩法机制与版本公告修订，全部结构化整理，并逐条标注来源与核验状态。
 
-![风格](https://img.shields.io/badge/风格-棋盘档案馆-0D211C) ![数据](https://img.shields.io/badge/收录-643_条-brightgreen) ![赛季](https://img.shields.io/badge/正式服-S2_v2.0.3-D6B878)
+![风格](https://img.shields.io/badge/风格-棋盘档案馆-0D211C) ![数据](https://img.shields.io/badge/收录-643_条-brightgreen) ![赛季](https://img.shields.io/badge/正式服-S2_v2.1.1-D6B878)
 
 ## 内容
 
@@ -145,4 +145,4 @@ WANXIANGQI.md               赛季状态、数据源、公告与更新历史知�
 
 ## 免责声明
 
-本项目为非官方粉丝向资料整理，与腾讯及《王者万象棋》官方无关；卡面与技能原文版权归原权利方所有。站内数据以正式服正式赛季为基线（当前 S2、v2.0.3），公告修订优先于静态卡面；体验服测试集不进入正式页面；社区来源的升级能量等数值已明确标注「待端内复核」。发现错漏欢迎对照 [VERIFICATION.md](./VERIFICATION.md) 的复现方式提交修正。
+本项目为非官方粉丝向资料整理，与腾讯及《王者万象棋》官方无关；卡面与技能原文版权归原权利方所有。站内数据以正式服正式赛季为基线（当前 S2、v2.1.1），公告修订优先于静态卡面；体验服测试集不进入正式页面；社区来源的升级能量等数值已明确标注「待端内复核」。发现错漏欢迎对照 [VERIFICATION.md](./VERIFICATION.md) 的复现方式提交修正。

@@ -153,11 +153,12 @@ describe('多赛季数据', () => {
 });
 
 describe('S2 赛季内容', () => {
-  it('版本信息来自 v2.0.3 公告', () => {
-    expect(s2.meta.currentPatch).toBe('v2.0.3');
-    expect(s2.meta.patchDate).toBe('2026-12-11');
-    expect(s2.meta.latestPatch?.version).toBe('v2.0.3');
-    expect(s2.meta.latestPatch?.sourceUpdate.id).toBe('18971608');
+  it('版本信息来自 v2.1.1 公告', () => {
+    expect(s2.meta.currentPatch).toBe('v2.1.1');
+    expect(s2.meta.patchDate).toBe('2026-12-17');
+    expect(s2.meta.latestPatch?.version).toBe('v2.1.1');
+    expect(s2.meta.latestPatch?.sourceUpdate.id).toBe('18978933');
+    expect(s2.meta.latestPatch?.sourceUpdate.date).toBe('2026-12-16');
   });
 
   it('新阵营建木与新棋手太乙已收录', () => {
