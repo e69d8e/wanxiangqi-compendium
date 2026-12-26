@@ -77,6 +77,7 @@ S2 没有建立公告覆盖层：`seasons.config.json` 中 s2 的 `research.anno
 - 已存在文件会跳过；单张失败只记录，不中断其余下载。关联卡图片不批量下载，仍使用远程地址。
 - `localImage` 是固定路径约定；远程 `image/thumbnail/avatar` 始终保留，便于回退和追溯。
 - S2（`--season=s2`）写入 `public/images/s2/<kind>/<id>.webp`：卡牌取 `icon`（900×900 方形头像/图标，限宽 480px；与 S1 的方形 `thumbnail` 同构，放进方形图框不会被裁切），棋手取 `portrait || avatar`（有 `portrait` 时限宽 450px），统一转码为 WebP（quality 84）。S2 的 `cardImage`（607×848 整张卡面，含卡名横幅与效果文字）不用于列表：图框是 `object-fit: cover` 的方形，居中裁切会露出半截文字。S1 没有 `icon` 的条目按 `thumbnail || image` 回退，规则等价不变。
+- 归档 S1 的 `public/images/s1/hero/hero-1381.webp`（王维头像）最初是扩展名为 `.webp`、内容实为 PNG 的文件；2026-12-26 已无损转制为 RGB WebP（192×192，逐像素一致），使实际格式与扩展名、服务器 `Content-Type: image/webp` 一致。其余本地图片均为原生 WebP。
 - 来源站对并发敏感：脚本遇到 HTTP 403/429 会立即停止整批下载并保留已完成的文件。恢复后用 `--concurrency=1 --delay=1500` 重跑即可续传，已存在的文件不会重复下载。不要改用第三方图片代理绕过限流。
 
 ## 更新办法
