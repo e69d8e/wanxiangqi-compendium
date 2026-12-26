@@ -1,6 +1,8 @@
 import { ArrowRight, ExternalLink, FileCheck2, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { makeHash } from '../lib/router';
+import { isToyHosted } from '../lib/toySdk';
 import type { SeasonDataset, View } from '../types';
+import { ExternalSourceLink } from './ExternalSourceLink';
 
 export function Sources({
   season,
@@ -11,6 +13,7 @@ export function Sources({
 }) {
   const { effects, equipment, heroes, meta, players, talents } = season;
   const patch = meta.latestPatch;
+  const toyHosted = isToyHosted();
   const sources = [
     {
       name: '王者万象棋官方网站',
@@ -86,7 +89,12 @@ export function Sources({
 
       <section className="source-list" aria-label="主要参考来源">
         {sources.map((source, index) => (
-          <a key={source.url} href={source.url} target="_blank" rel="noreferrer">
+          <ExternalSourceLink
+            key={source.url}
+            href={source.url}
+            className="source-item"
+            icon={<ExternalLink size={20} aria-hidden="true" />}
+          >
             <span className="source-number" aria-hidden="true">
               0{index + 1}
             </span>
@@ -94,9 +102,11 @@ export function Sources({
               <span className="eyebrow">{source.label}</span>
               <h2>{source.name}</h2>
               <p>{source.text}</p>
+              {toyHosted && (
+                <code className="source-url">{source.url.replace(/^https?:\/\//, '')}</code>
+              )}
             </div>
-            <ExternalLink size={20} aria-hidden="true" />
-          </a>
+          </ExternalSourceLink>
         ))}
       </section>
 

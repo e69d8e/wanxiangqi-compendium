@@ -1,8 +1,9 @@
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Bookmark, Grid2X2, List, RotateCcw, Search, SlidersHorizontal, X } from 'lucide-react';
 import type { CatalogItem, Kind, SeasonDataset, View } from '../types';
 import { isCurrent, itemSubtitle, uniqueValues } from '../lib/catalog';
 import { makeHash, makeItemHash } from '../lib/router';
+import { checkToyInputSafety, isToyHosted, toyInputSafetyMessage } from '../lib/toySdk';
 import type { FavoriteSyncMode } from '../lib/useFavorites';
 import { useModalDialog } from '../lib/useModalDialog';
 import { CardImage } from './CardImage';
@@ -99,8 +100,12 @@ export function CatalogView({
   const qualityId = useId();
   const statusId = useId();
   const sheetId = useId();
+  const searchSafetyId = useId();
 
-  const [query, setQuery] = useState(params.get('q') ?? '');
+  const initialQuery = params.get('q') ?? '';
+  const toyHosted = isToyHosted();
+  const [query, setQuery] = useState(initialQuery);
+  const [appliedQuery, setAppliedQuery] = useState(toyHosted ? '' : initialQuery);
   const [primary, setPrimary] = useState(params.get('filter') ?? 'all');
   const [secondary, setSecondary] = useState(params.get('filter2') ?? 'all');
   const [quality, setQuality] = useState(params.get('quality') ?? 'all');
@@ -108,6 +113,11 @@ export function CatalogView({
   const [layout, setLayout] = useState(params.get('layout') ?? 'cards');
   const [visible, setVisible] = useState(60);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [safetyMessage, setSafetyMessage] = useState('');
+  const [safetyError, setSafetyError] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const requestIdRef = useRef(0);
+  const checkingRef = useRef(false);
 
   const primaryValues = config.primary ? uniqueValues(items, config.primary as FilterKey) : [];
   const secondaryValues = config.secondary ? uniqueValues(items, config.secondary as FilterKey) : [];
@@ -127,7 +137,7 @@ export function CatalogView({
   );
 
   const filtered = useMemo(() => {
-    const needle = query.trim().toLocaleLowerCase();
+    const needle = appliedQuery.trim().toLocaleLowerCase();
     return items.filter((item) => {
       if (needle && !item.searchText.toLocaleLowerCase().includes(needle)) return false;
       if (config.primary && primary !== 'all' && item[config.primary as FilterKey] !== primary) return false;
@@ -140,15 +150,15 @@ export function CatalogView({
       if (status === 'revised' && !item.sourceUpdate) return false;
       return true;
     });
-  }, [items, query, primary, secondary, quality, status, config, favoriteIds]);
+  }, [items, appliedQuery, primary, secondary, quality, status, config, favoriteIds]);
 
   useEffect(() => {
     setVisible(60);
-  }, [query, primary, secondary, quality, status]);
+  }, [appliedQuery, primary, secondary, quality, status]);
 
   const currentParams = useMemo(() => {
     const next = new URLSearchParams();
-    if (query) next.set('q', query);
+    if (appliedQuery) next.set('q', appliedQuery);
     if (primary !== 'all') next.set('filter', primary);
     if (secondary !== 'all') next.set('filter2', secondary);
     if (quality !== 'all') next.set('quality', quality);
@@ -156,7 +166,7 @@ export function CatalogView({
     if (layout !== 'cards') next.set('layout', layout);
     next.set('season', meta.id);
     return next;
-  }, [query, primary, secondary, quality, status, layout, meta.id]);
+  }, [appliedQuery, primary, secondary, quality, status, layout, meta.id]);
 
   useEffect(() => {
     const next = new URLSearchParams(currentParams);
@@ -168,8 +178,74 @@ export function CatalogView({
     }
   }, [currentParams, view]);
 
+  const resetSafety = () => {
+    requestIdRef.current += 1;
+    checkingRef.current = false;
+    setChecking(false);
+    setSafetyMessage('');
+    setSafetyError(false);
+  };
+
+  const handleQueryChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const value = event.target.value;
+    resetSafety();
+    setQuery(value);
+    if (!toyHosted) {
+      setAppliedQuery(value);
+    } else if (!value.trim()) {
+      setAppliedQuery('');
+    }
+  };
+
+  const handleSearchSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const text = query.trim();
+    if (!text) {
+      resetSafety();
+      setAppliedQuery('');
+      return;
+    }
+    if (checkingRef.current) return;
+    if (!toyHosted) {
+      setAppliedQuery(query);
+      return;
+    }
+
+    const requestId = ++requestIdRef.current;
+    checkingRef.current = true;
+    setChecking(true);
+    setSafetyError(false);
+    setSafetyMessage('正在校验搜索内容…');
+
+    try {
+      const outcome = await checkToyInputSafety(text, 'catalog_search');
+      if (requestId !== requestIdRef.current) return;
+      if (outcome.passed) {
+        setSafetyMessage('');
+        setSafetyError(false);
+        setAppliedQuery(text);
+        return;
+      }
+      const message = toyInputSafetyMessage(outcome) ?? '暂时无法验证搜索内容，请稍后再试。';
+      setSafetyError(true);
+      setSafetyMessage(message);
+    } catch {
+      if (requestId !== requestIdRef.current) return;
+      const message = '暂时无法验证搜索内容，请稍后再试。';
+      setSafetyError(true);
+      setSafetyMessage(message);
+    } finally {
+      if (requestId === requestIdRef.current) {
+        checkingRef.current = false;
+        setChecking(false);
+      }
+    }
+  };
+
   const reset = () => {
+    resetSafety();
     setQuery('');
+    setAppliedQuery('');
     setPrimary('all');
     setSecondary('all');
     setQuality('all');
@@ -208,7 +284,7 @@ export function CatalogView({
       </header>
 
       <search className="filter-panel" aria-label={`${config.title}检索与筛选`}>
-        <div className="filter-panel-inner">
+        <form className="filter-panel-inner" onSubmit={handleSearchSubmit} aria-busy={checking}>
           <div className="catalog-search-row">
             <div className="catalog-search-box">
               <Search size={18} aria-hidden="true" />
@@ -219,9 +295,23 @@ export function CatalogView({
                 id={searchId}
                 type="search"
                 value={query}
-                onChange={(event) => setQuery(event.target.value)}
+                maxLength={120}
+                onChange={handleQueryChange}
+                onKeyDown={(event) => {
+                  if (
+                    event.key === 'Enter' &&
+                    (event.nativeEvent.isComposing || event.keyCode === 229)
+                  ) {
+                    event.preventDefault();
+                  }
+                }}
+                aria-invalid={safetyError || undefined}
+                aria-describedby={safetyMessage ? searchSafetyId : undefined}
                 placeholder={`搜索${config.subject}名称、效果或关键词…`}
               />
+              <button type="submit" className="search-submit" disabled={checking}>
+                搜索
+              </button>
               <kbd className="catalog-count-pill" aria-hidden="true">
                 {items.length} 条
               </kbd>
@@ -263,6 +353,15 @@ export function CatalogView({
               </button>
             </div>
           </div>
+
+          {safetyMessage && (
+            <p id={searchSafetyId} className="search-safety catalog-search-safety">
+              {safetyMessage}
+            </p>
+          )}
+          <span className="visually-hidden" role="status" aria-live="polite" aria-atomic="true">
+            {safetyMessage}
+          </span>
 
           <div className="filter-row">
             <span className="filter-caption" aria-hidden="true">
@@ -359,7 +458,7 @@ export function CatalogView({
               <RotateCcw size={15} aria-hidden="true" /> 重置
             </button>
           </div>
-        </div>
+        </form>
       </search>
 
       <div className="result-meta">

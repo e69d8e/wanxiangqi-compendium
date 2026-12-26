@@ -7,6 +7,7 @@ import { kindToView, makeHash, makeItemHash, makeToySharePath, readHash } from '
 import { initToyContainerAdaptation } from './lib/toySdk';
 import { useFavorites } from './lib/useFavorites';
 import { Home } from './components/Home';
+import { ExternalSourceLink } from './components/ExternalSourceLink';
 import { MobileNavDialog } from './components/MobileNavDialog';
 import { SeasonSwitcher } from './components/SeasonSwitcher';
 
@@ -92,7 +93,7 @@ export default function App() {
   // so closing pops history cleanly instead of pushing a duplicate Back entry.
   const openedItemInAppRef = useRef(false);
 
-  // Sync Bilibili App Toy container safe areas & capsule clearance when inside Bilibili App
+  // Sync Bilibili App Toy container safe areas (top inset already includes capsule)
   useEffect(() => initToyContainerAdaptation(), []);
 
   useEffect(() => {
@@ -484,12 +485,12 @@ export default function App() {
             </div>
           </div>
           <div className="footer-links">
-            <a href="https://wxq.qq.com/" target="_blank" rel="noreferrer">
+            <ExternalSourceLink href="https://wxq.qq.com/" icon={null}>
               游戏官网
-            </a>
-            <a href="https://wxq.qq.com/cp/a202609xszy/" target="_blank" rel="noreferrer">
+            </ExternalSourceLink>
+            <ExternalSourceLink href="https://wxq.qq.com/cp/a202609xszy/" icon={null}>
               官方新手指引
-            </a>
+            </ExternalSourceLink>
             <a
               href={makeHash('sources', { season: seasonMeta.id })}
               onClick={(event) => handleLinkNav(event, 'sources')}

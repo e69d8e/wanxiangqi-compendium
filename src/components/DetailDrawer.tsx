@@ -1,10 +1,11 @@
 import { useId } from 'react';
-import { AlertTriangle, Bookmark, ExternalLink, Share2, ShieldCheck, X } from 'lucide-react';
+import { AlertTriangle, Bookmark, Share2, ShieldCheck, X } from 'lucide-react';
 import type { CatalogItem, Kind } from '../types';
 import { formatNumber, isTextRevised, itemSubtitle } from '../lib/catalog';
 import type { FavoriteSyncMode } from '../lib/useFavorites';
 import { useModalDialog } from '../lib/useModalDialog';
 import { CardImage } from './CardImage';
+import { ExternalSourceLink } from './ExternalSourceLink';
 import { StatusBadge } from './StatusBadge';
 
 const kindLabels: Record<Kind, string> = {
@@ -146,10 +147,9 @@ export function DetailDrawer({
             {item.sourceUpdates?.length ? (
               <div className="source-links">
                 {item.sourceUpdates.map((source) => (
-                  <a key={source.id} href={source.url} target="_blank" rel="noreferrer">
+                  <ExternalSourceLink key={source.id} href={source.url} iconSize={13}>
                     官方公告 {source.id} · {source.title}{' '}
-                    <ExternalLink size={13} aria-hidden="true" />
-                  </a>
+                  </ExternalSourceLink>
                 ))}
               </div>
             ) : null}
@@ -351,17 +351,16 @@ export function DetailDrawer({
             </p>
             {item.imageStatus && <p className="revision-copy">{item.imageStatus}</p>}
             <div className="source-links">
-              <a href={item.officialUrl} target="_blank" rel="noreferrer">
-                官方图鉴 <ExternalLink size={13} aria-hidden="true" />
-              </a>
-              <a href={item.sourceUrl} target="_blank" rel="noreferrer">
-                条目来源 <ExternalLink size={13} aria-hidden="true" />
-              </a>
+              <ExternalSourceLink href={item.officialUrl} iconSize={13}>
+                官方图鉴
+              </ExternalSourceLink>
+              <ExternalSourceLink href={item.sourceUrl} iconSize={13}>
+                条目来源
+              </ExternalSourceLink>
               {updateUrl && (
-                <a href={updateUrl} target="_blank" rel="noreferrer">
+                <ExternalSourceLink href={updateUrl} iconSize={13}>
                   {isTextRevised(item) ? '修订公告' : '相关公告'} {item.sourceUpdate?.id}{' '}
-                  <ExternalLink size={13} aria-hidden="true" />
-                </a>
+                </ExternalSourceLink>
               )}
             </div>
           </div>

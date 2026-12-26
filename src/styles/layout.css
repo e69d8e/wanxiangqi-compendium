@@ -308,7 +308,7 @@
     border-block-start: 1px solid var(--line);
   }
 
-  .footer-links a {
+  .footer-links :is(a, .external-source-link) {
     display: inline-flex;
     align-items: center;
     min-block-size: max(2rem, var(--target-size));

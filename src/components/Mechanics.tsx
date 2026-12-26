@@ -1,5 +1,5 @@
 import { useId, useMemo, useState } from 'react';
-import { AlertTriangle, ArrowRight, Calculator, ExternalLink, ScrollText } from 'lucide-react';
+import { AlertTriangle, ArrowRight, Calculator, ScrollText } from 'lucide-react';
 import {
   coreRules,
   glossary,
@@ -10,6 +10,7 @@ import {
   upgradeCosts,
 } from '../data/mechanics';
 import type { SeasonDataset } from '../types';
+import { ExternalSourceLink } from './ExternalSourceLink';
 
 export function Mechanics({ season }: { season: SeasonDataset }) {
   const latestPatch = season.meta.latestPatch;
@@ -58,9 +59,13 @@ export function Mechanics({ season }: { season: SeasonDataset }) {
           <p>
             以下规则整理自官方「万象启航」新手指引。官网未标注统一更新日期，若与当前端内规则不同，请以正式服端内说明和最新公告为准。
           </p>
-          <a href={officialGuideUrl} target="_blank" rel="noreferrer">
-            打开官方新手指引 <ExternalLink size={15} aria-hidden="true" />
-          </a>
+          <ExternalSourceLink
+            href={officialGuideUrl}
+            toyContent="官方新手指引"
+            iconSize={15}
+          >
+            打开官方新手指引
+          </ExternalSourceLink>
         </div>
         <div className="rule-grid">
           {coreRules.map((rule, index) => (
@@ -197,16 +202,18 @@ export function Mechanics({ season }: { season: SeasonDataset }) {
             官方指引只明确“升级按钮处即为当前升级所需能量”，未公开完整逐级数值表。上述费用来自内容相近的二手攻略，不能视为独立官方证明；实际对局请以端内按钮为准。
           </p>
           <div>
-            <a href="https://shouyou.3dmgame.com/gl/639843.html" target="_blank" rel="noreferrer">
-              社区来源 A <ExternalLink size={12} aria-hidden="true" />
-            </a>
-            <a
-              href="https://www.wandoujia.com/strategy/18193987052139386997.html"
-              target="_blank"
-              rel="noreferrer"
+            <ExternalSourceLink
+              href="https://shouyou.3dmgame.com/gl/639843.html"
+              iconSize={12}
             >
-              社区来源 B <ExternalLink size={12} aria-hidden="true" />
-            </a>
+              社区来源 A
+            </ExternalSourceLink>
+            <ExternalSourceLink
+              href="https://www.wandoujia.com/strategy/18193987052139386997.html"
+              iconSize={12}
+            >
+              社区来源 B
+            </ExternalSourceLink>
           </div>
         </div>
       </section>
@@ -242,13 +249,13 @@ export function Mechanics({ season }: { season: SeasonDataset }) {
               ))}
             </div>
           )}
-          <a
+          <ExternalSourceLink
             href={`https://wxq.qq.com/cp/a20260707sfgw/newsdetail.html?newsid=${latestPatch.sourceUpdate.id}&tab=2`}
-            target="_blank"
-            rel="noreferrer"
+            toyContent={<>官方公告 {latestPatch.sourceUpdate.id}</>}
+            iconSize={14}
           >
-            查看官方公告 {latestPatch.sourceUpdate.id} <ExternalLink size={14} aria-hidden="true" />
-          </a>
+            查看官方公告 {latestPatch.sourceUpdate.id}
+          </ExternalSourceLink>
         </section>
       )}
 
@@ -314,9 +321,9 @@ export function Mechanics({ season }: { season: SeasonDataset }) {
             </p>
             <div className="glossary-sources">
               {keywordSourceLinks.map((source) => (
-                <a key={source.url} href={source.url} target="_blank" rel="noreferrer">
-                  {source.label} <ExternalLink size={12} aria-hidden="true" />
-                </a>
+                <ExternalSourceLink key={source.url} href={source.url} iconSize={12}>
+                  {source.label}
+                </ExternalSourceLink>
               ))}
             </div>
           </div>

@@ -13,6 +13,7 @@ import {
 import type { CatalogItem, SeasonDataset, View } from '../types';
 import { makeHash, makeItemHash } from '../lib/router';
 import { CardImage } from './CardImage';
+import { ExternalSourceLink } from './ExternalSourceLink';
 
 const featuredNames = ['吕布', '安琪拉', '敖隐', '百里玄策', '蒙犽'];
 // 阵营展示顺序：已知阵营按此排列，S2 新增的建木排在最后；未列出的阵营按数据顺序追加。
@@ -311,13 +312,13 @@ export function Home({ season, onNavigate, onSelect, onSearch }: Props) {
                 查看棋手修订档案 <ArrowRight size={16} aria-hidden="true" />
               </a>
             ) : (
-              <a
+              <ExternalSourceLink
                 href={`https://wxq.qq.com/cp/a20260707sfgw/newsdetail.html?newsid=${patch.sourceUpdate.id}&tab=2`}
-                target="_blank"
-                rel="noreferrer"
+                toyContent={<>官方公告 {patch.sourceUpdate.id}</>}
+                icon={<ArrowRight size={16} aria-hidden="true" />}
               >
-                查看官方公告 {patch.sourceUpdate.id} <ArrowRight size={16} aria-hidden="true" />
-              </a>
+                查看官方公告 {patch.sourceUpdate.id}
+              </ExternalSourceLink>
             )}
           </div>
           <div className="patch-aside">

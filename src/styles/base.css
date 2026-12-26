@@ -248,6 +248,13 @@
   }
 }
 
+/* Outbound citations become plain source labels inside Bilibili Toy. */
+.external-source-link.is-toy-readonly {
+  color: var(--paper-dim);
+  border-block-end-color: transparent;
+  cursor: default;
+}
+
 @media print {
   body::before,
   body::after,
