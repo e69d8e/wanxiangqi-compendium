@@ -6,6 +6,21 @@ export interface SourceUpdate {
   date: string;
 }
 
+export interface SourceUpdateLink extends SourceUpdate {
+  title: string;
+  url: string;
+}
+
+export interface ReadingSection {
+  title: string;
+  text: string;
+}
+
+export interface MechanicLink {
+  id: string;
+  name: string;
+}
+
 export interface RelatedCard {
   id?: string | number;
   name?: string;
@@ -62,6 +77,9 @@ export interface CatalogItem {
   versionStatus?: string;
   temporarilyOffShelf?: boolean;
   sourceUpdate?: SourceUpdate;
+  sourceUpdates?: SourceUpdateLink[];
+  readingSections?: ReadingSection[];
+  mechanicLinks?: MechanicLink[];
   imageStatus?: string;
   caveat?: string;
   evidenceLayer?: string;

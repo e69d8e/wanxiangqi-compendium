@@ -153,12 +153,45 @@ describe('多赛季数据', () => {
 });
 
 describe('S2 赛季内容', () => {
-  it('版本信息来自 v2.1.1 公告', () => {
-    expect(s2.meta.currentPatch).toBe('v2.1.1');
-    expect(s2.meta.patchDate).toBe('2026-12-17');
-    expect(s2.meta.latestPatch?.version).toBe('v2.1.1');
-    expect(s2.meta.latestPatch?.sourceUpdate.id).toBe('18978933');
-    expect(s2.meta.latestPatch?.sourceUpdate.date).toBe('2026-12-16');
+  it('版本信息来自 v2.2.2 公告', () => {
+    expect(s2.meta.currentPatch).toBe('v2.2.2');
+    expect(s2.meta.patchDate).toBe('2026-12-26');
+    expect(s2.meta.verifiedAt).toBe('2026-12-26');
+    expect(s2.meta.latestPatch?.version).toBe('v2.2.2');
+    expect(s2.meta.latestPatch?.sourceUpdate.id).toBe('18986068');
+    expect(s2.meta.latestPatch?.sourceUpdate.date).toBe('2026-12-25');
+    expect(s2.meta.latestPatch?.changes[0].description).toContain('其等级 +3 调整为 +2');
+    expect(s2.meta.latestPatch?.changes[0].description).toContain('10 能量调整为 6 能量');
+  });
+
+  it('S2 效果牌保留官方 FAQ 的法器穿戴补充说明', () => {
+    const soulArmament = s2.itemById.get('effect-7545');
+    expect(soulArmament?.name).toBe('魂附武装');
+    expect(soulArmament?.readingSections).toEqual([
+      {
+        title: '法器获取与穿戴',
+        text: '使用【魂附武装】将建木英雄转化为幻形法器。按此途径获得的法器仅限建木英雄穿戴，即使转化已觉醒的英雄得到幻形法器·觉醒，也适用这一限制。',
+      },
+    ]);
+    expect(soulArmament?.mechanicLinks).toEqual([{ id: 'transformed-artifact', name: '幻形法器' }]);
+    expect(soulArmament?.sourceUpdates).toEqual([
+      {
+        id: '18969232',
+        date: '2026-12-09',
+        title: 'S2赛季《一念·神魔》更新指引及FAQ · Q8',
+        url: 'https://wxq.qq.com/cp/a20260707sfgw/newsdetail.html?newsid=18969232&tab=2',
+      },
+    ]);
+    expect(soulArmament?.searchText).toContain('仅限建木英雄穿戴');
+
+    const celestialCache = s2.itemById.get('effect-7125');
+    expect(celestialCache?.name).toBe('天枢秘藏');
+    expect(celestialCache?.readingSections?.[0].title).toBe('法器获取与穿戴');
+    expect(celestialCache?.readingSections?.[0].text).toContain('从3件幻形法器·觉醒中选择1件');
+    expect(celestialCache?.readingSections?.[0].text).toContain('可由任意英雄穿戴');
+    expect(celestialCache?.mechanicLinks).toEqual([{ id: 'transformed-artifact', name: '幻形法器' }]);
+    expect(celestialCache?.sourceUpdates?.[0].id).toBe('18969232');
+    expect(celestialCache?.searchText).toContain('可由任意英雄穿戴');
   });
 
   it('新阵营建木与新棋手太乙已收录', () => {

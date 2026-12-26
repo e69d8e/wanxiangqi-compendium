@@ -261,6 +261,12 @@ function makeSearchText(item) {
       parts,
     );
   }
+  for (const section of item.readingSections ?? []) {
+    collectSearchText([section.title, section.text], parts);
+  }
+  for (const source of item.sourceUpdates ?? []) {
+    collectSearchText([source.id, source.date, source.title], parts);
+  }
   for (const card of item.cards ?? []) {
     collectSearchText(
       [card.id, card.name, card.description, card.rawDescription],

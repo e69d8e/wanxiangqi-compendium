@@ -717,6 +717,33 @@
     color: #c5e3d7;
   }
 
+  .official-reading {
+    margin-block-start: 0.875rem;
+    padding: 0.875rem 1rem;
+    border-inline-start: 2px solid var(--gold-dim);
+    background: rgb(214 184 120 / 0.06);
+  }
+
+  .official-reading .section-index {
+    color: var(--gold);
+  }
+
+  .official-reading .reading-block + .reading-block {
+    margin-block-start: 0.875rem;
+  }
+
+  .official-reading .reading-block p {
+    font-size: var(--text-sm);
+    line-height: 1.85;
+    color: var(--paper-dim);
+    white-space: pre-line;
+  }
+
+  .official-reading .source-links a {
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
+  }
+
   .research-note {
     background: rgb(255 255 255 / 0.03);
     padding-inline: 1rem;

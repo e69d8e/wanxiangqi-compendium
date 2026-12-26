@@ -134,6 +134,28 @@ export function DetailDrawer({
           </section>
         )}
 
+        {item.readingSections?.length ? (
+          <section className="detail-section official-reading" aria-label="官方公告补充">
+            <span className="section-index">官方公告补充 · 未改写卡面原文</span>
+            {item.readingSections.map((section, index) => (
+              <div className="reading-block" key={`${section.title}-${index}`}>
+                <h2>{section.title}</h2>
+                <p>{section.text}</p>
+              </div>
+            ))}
+            {item.sourceUpdates?.length ? (
+              <div className="source-links">
+                {item.sourceUpdates.map((source) => (
+                  <a key={source.id} href={source.url} target="_blank" rel="noreferrer">
+                    官方公告 {source.id} · {source.title}{' '}
+                    <ExternalLink size={13} aria-hidden="true" />
+                  </a>
+                ))}
+              </div>
+            ) : null}
+          </section>
+        ) : null}
+
         {item.awakening && (
           <section className="detail-section awakening-note">
             <span className="section-index">觉醒效果</span>

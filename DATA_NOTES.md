@@ -2,7 +2,7 @@
 
 ## 数据边界
 
-- 当前默认数据集为 **S2 正式服**（`s2-live-20261210`），版本基线 `v2.1.1`（2026-12-17）。数据集本身是 2026-12-10 16:24 的正式服快照（客户端 2.0.1.2），早于 v2.0.3、v2.0.4 与 v2.1.1，后续公告调整未逐条写回卡面。
+- 当前默认数据集为 **S2 正式服**（`s2-live-20261210`），版本基线 `v2.2.2`（2026-12-26）。数据集本身是 2026-12-10 16:24 的正式服快照（客户端 2.0.1.2），早于 v2.0.3、v2.0.4、v2.1.1、v2.2.1 与 v2.2.2，后续公告调整未逐条写回卡面。
 - **S1 正式服**（版本基线 `v1.12.1`，2026-11-25；人工与官网原生图鉴接口核验日期 2026-11-28）自 2026-12-10 起归档，只读保留。
 - 结构化卡牌来自 `.research/seasons/<赛季>/explorer-catalogs/{hero,equipment,talent,effect}.json`；棋手来自同赛季目录的 `players.json`（S1 另有 `players-wufeng.json`）。S2 共 621 张卡牌 + 22 名棋手 = 643 条；S1 共 582 张卡牌 + 21 名棋手 = 603 条。
 - 输出保留 `historical_pending` 记录用于追溯，但“当前数”只统计 `versionStatus !== "historical_pending"` 的条目。`supplementary` 因不属于 `historical_pending`，按此口径计入当前数；因此分类当前数不一定等于原始 catalog 的 `currentCount`。
@@ -32,7 +32,7 @@
 
 构建后会逐条断言（文本 + `sourceUpdate.id/date`），`npm run validate:data` 也会再验一次。
 
-S2 没有建立公告覆盖层：`seasons.config.json` 中 s2 的 `research.announcementOverrides` 为 `false`，构建与 `validate:data` 都不套用 `CARD_OVERRIDES`。S2 公告的数值调整只记录在 `seasons.config.json` 的 `meta.latestPatch`，没有写回卡面。
+S2 没有建立公告覆盖层：`seasons.config.json` 中 s2 的 `research.announcementOverrides` 为 `false`，构建与 `validate:data` 都不套用 `CARD_OVERRIDES`。S2 公告的数值调整只记录在 `seasons.config.json` 的 `meta.latestPatch`，没有写回卡面。部分效果牌在目录中自带 `readingSections`：这是来源站从官方 FAQ 补充的「法器获取与穿戴」原文，不是公告数值覆盖；详情抽屉以「官方公告补充 · 未改写卡面原文」单独展示，并列出 `sourceUpdates` 来源。
 ### 数值分歧层（`ITEM_CAVEATS`）
 
 与公告修订分开：`ITEM_CAVEATS` 用于**无法裁定、但必须如实提示**的数值分歧。当前 1 条——`hero-sunbin`（孙膑·时空爆弹）：镜像图鉴作 `100+100%`，多家第三方攻略作 `50+100%`。注入后写入 `CatalogItem.caveat`，详情抽屉以朱砂色「数值分歧 · 待端内复核」块展示；`validate:data` 断言该字段存在，避免被无意删除。
@@ -50,7 +50,7 @@ S2 没有建立公告覆盖层：`seasons.config.json` 中 s2 的 `research.anno
 | 棋手 `skillSections` | 棋手原始数组或武凤记录，保持原结构 |
 | 棋手 `cards` | 仅保留 `id/name/description/rawDescription/path/sourceUrl/shopBuyCost/previewCardIDs/sourceCardIDs`；94352 另加必需的 `sourceUpdate` |
 | `kind` | 构建脚本添加：`hero/player/talent/equipment/effect` |
-| `searchText` | 由名称、原始/整理描述、阵营、关键词、技能、关联卡等展示文本生成 |
+| `searchText` | 由名称、原始/整理描述、阵营、关键词、技能、官方补充说明（`readingSections`）及其来源标题、关联卡等展示文本生成 |
 | `image`、`thumbnail`、`avatar` | 保留远程原值；`localImage` 是另加的站内图片路径，不替换远程字段 |
 | `sourceUrl` | 卡牌为 `https://wzwxq.com/explore/<id>`，棋手为 `https://wzwxq.com/players`；棋手关联卡内的 `sourceUrl` 仍指原卡面来源 |
 | `officialUrl` | 官网图鉴 `https://wxq.qq.com/cp/a20260707sfgw/index.html`：棋手 `#page3`，卡牌 `#page4`；玩法规则另使用 `officialGuideUrl` 指向新手指引 |
@@ -59,7 +59,7 @@ S2 没有建立公告覆盖层：`seasons.config.json` 中 s2 的 `research.anno
 | S2 远程图片字段 `image`、`cardImage`、`thumbnail`、`icon`、`portrait`、`awakeImage` | 来源站根相对路径 `/datasets/<datasetId>/media/<sha256>.webp`；站内路径是另加的 `localImage`（`/images/s2/<kind>/<id>.webp`），远程字段不替换 |
 | 棋手 `avatar`、`portrait`、`portraitFit`、`portraitWidth/Height`、`sourceId`、`aliases` | S2 棋手 `avatar` 只有 112×112，卡片主图取 `portrait`；S1 棋手没有这些字段 |
 | `energy` | S2 英雄的初始法力值 / 法力值上限（数据集字段名为 energy，语义是法力，不是对局货币「能量」） |
-| S2 目录原始字段 `routeAliases`、`descriptionPlain`、`imageKind`、`statBindings`、`mechanicLinks`、`talentGroup`、`talentAffiliations`、`combatCategory`、`atlasSubType`、`subtype`、`acquisition` | 默认保留，不做归纳改写 |
+| S2 目录原始字段 `routeAliases`、`descriptionPlain`、`imageKind`、`statBindings`、`mechanicLinks`、`readingSections`、`sourceUpdates`、`talentGroup`、`talentAffiliations`、`combatCategory`、`atlasSubType`、`subtype`、`acquisition` | 默认保留，不做归纳改写；`mechanicLinks` 标明相关机制，`readingSections` 是官方 FAQ 补充原文，`sourceUpdates` 为对应公告/FAQ 链接 |
 | `meta.json` | 由实际输出重新计数，记录版本、核验日期、赛季、分类总数/当前数及官方/知识站 URL；`counts`（`total/current`）与 `sourceUrl` 是兼容现有 `CatalogMeta` 类型的别名，详细分类同时保留在 `categories`（`totalCount/currentCount`） |
 
 构建时会递归移除巨型 `posterSource`、`avatarSource`、`sourceCollection` 元数据，其余有展示价值的字段默认保留。武凤没有 `cards` 是允许的，不补造关联卡。
@@ -69,7 +69,7 @@ S2 没有建立公告覆盖层：`seasons.config.json` 中 s2 的 `research.anno
 - `src/data/mechanics.ts` 的 `coreRules` 依据[官网新手指引](https://wxq.qq.com/cp/a202609xszy/)整理，包括 6 名棋手、60 初始生命值、天赋三选一、6 级专属、英雄 1–999 级、购牌/出售能量、能量累积和竞拍规则。
 - `upgradeCosts` 的 1→2/2→3/3→4/4→5/5→6 能量为 **社区数据，待复核**，所以导出 `verification = "community"`，不能显示成已获当前官方公告确认。
 - 社区来源：[3DM 手游攻略](https://shouyou.3dmgame.com/gl/639843.html)、[豌豆荚攻略](https://www.wandoujia.com/strategy/18193987052139386997.html)。后续若公告或游戏内实测有不同结果，应更新数值、来源和核验状态。
-- `latestPatch` 在 S1 记录嬴律「并购红利」变化；S2 记录 v2.1.1 公告（18978933）的调整要点，不汇总无关条目。
+- `latestPatch` 在 S1 记录嬴律「并购红利」变化；S2 记录最新正式服公告 v2.2.2（18986068）的调整要点，并以一条摘要保留前序 v2.2.1（18984665）的主要改动，不逐条搬运无关内容。
 
 ## 图片边界
 
